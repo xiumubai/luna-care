@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>LUNA · 月光手账 — 经期、体重与心情伴侣</title>
+<style>
+  :root {
+    --stage-bg: radial-gradient(circle at 24% 18%, #FBF0EC 0%, #F2E4DF 58%, #E7D6D0 100%);
+    --bg: #FDF8F5;
+    --surface: rgba(255, 255, 255, 0.82);
+    --surface-solid: #FFFFFF;
+    --surface-soft: #F9EFEA;
+    --border: rgba(180, 125, 118, 0.14);
+    --ink: #352827;
+    --ink-2: #8B7573;
+    --ink-3: #B6A3A0;
+    --rose: #E57A98;
+    --rose-soft: rgba(229, 122, 152, 0.16);
+    --peach: #F0A373;
+    --peach-soft: rgba(240, 163, 115, 0.18);
+    --lavender: #9E8CE8;
+    --lavender-soft: rgba(158, 140, 232, 0.16);
+    --sage: #68A889;
+    --sage-soft: rgba(104, 168, 137, 0.16);
+    --glow: radial-gradient(circle at 20% 8%, rgba(247, 186, 178, 0.36), transparent 48%),
+            radial-gradient(circle at 86% 18%, rgba(214, 198, 248, 0.3), transparent 48%);
+    --font-serif: Georgia, "Songti SC", "STSong", serif;
+    --r-card: 26px;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 睡前护眼·月夜薰衣草暖暗主题 */
+  body.night {
+    --stage-bg: radial-gradient(circle at 25% 18%, #261D30 0%, #15101C 58%, #0C0910 100%);
+    --bg: #16121D;
+    --surface: rgba(255, 238, 242, 0.07);
+    --surface-solid: #211B2B;
+    --surface-soft: rgba(255, 224, 232, 0.1);
+    --border: rgba(240, 196, 212, 0.14);
+    --ink: #FAF0F2;
+    --ink-2: #B39FA8;
+    --ink-3: #7A6972;
+    --glow: radial-gradient(circle at 22% 8%, rgba(229, 122, 152, 0.24), transparent 50%),
+            radial-gradient(circle at 84% 16%, rgba(158, 140, 232, 0.22), transparent 50%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", sans-serif;
+    background: var(--stage-bg);
+    color: var(--ink);
+    overflow: hidden;
+    transition: background .45s ease;
+  }
+
+  .stage {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 12px;
+  }
+
+  /* 桌面柔和模式切换条 */
+  .mode-bar {
+    display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.58); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 24px rgba(120, 75, 70, 0.08);
+  }
+  body.night .mode-bar { background: rgba(34, 27, 44, 0.75); border-color: rgba(255,255,255,0.14); }
+  .mode-btn {
+    border: none; background: transparent; cursor: pointer;
+    padding: 6px 13px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: var(--ink-2);
+    transition: all .24s;
+  }
+  .mode-btn.active { background: var(--rose); color: #fff; box-shadow: 0 4px 12px rgba(229,122,152,0.34); }
+
+  /* 温暖香槟金边 iPhone 样机 */
+  .phone {
+    position: relative; width: 393px; height: 824px; max-height: calc(100vh - 72px);
+    border-radius: 52px; background: linear-gradient(145deg, #E8D9D3, #BFA9A2); padding: 8px;
+    box-shadow: 0 32px 72px rgba(95, 58, 52, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.75);
+  }
+  body.night .phone { background: linear-gradient(145deg, #352B42, #181320); box-shadow: 0 34px 86px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.14); }
+
+  .screen {
+    position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden;
+    background: var(--bg); color: var(--ink); transition: background .4s ease, color .3s;
+  }
+  .screen-inner {
+    position: absolute; inset: 0; border-radius: 44px; overflow: hidden; transform-origin: center top;
+    transition: transform .42s var(--spring), filter .38s ease, border-radius .38s ease;
+  }
+  .screen.sheet-on .screen-inner { transform: scale(0.935) translateY(10px); border-radius: 26px; filter: brightness(0.84); }
+  .ambient { position: absolute; inset: 0; pointer-events: none; z-index: 0; background: var(--glow); }
+
+  /* 状态栏 & 灵动岛 */
+  .status-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 48px; padding: 13px 26px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 60; pointer-events: none; font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+  .island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 30px; border-radius: 20px; background: #1C1618; z-index: 65;
+  }
+
+  /* 顶部渐进模糊罩 */
+  .top-blur {
+    position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 20; pointer-events: none;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  }
+
+  /* 页面容器 */
+  .panel {
+    position: absolute; inset: 0; z-index: 5; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+    padding: 58px 18px 108px;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .34s var(--spring), transform .34s var(--spring);
+  }
+  .panel::-webkit-scrollbar { display: none; }
+  .panel.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .p-head small { display: block; font-size: 11px; letter-spacing: 1px; color: var(--ink-2); margin-bottom: 2px; }
+  .p-head h1 { font-family: var(--font-serif); font-size: 25px; font-weight: 600; letter-spacing: -0.3px; }
+  .p-head h1 em { font-style: italic; color: var(--rose); font-weight: 400; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 28px rgba(145, 95, 88, 0.06);
+    padding: 16px; margin-bottom: 13px; position: relative;
+  }
+  .c-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+  .c-title strong { font-size: 14px; font-weight: 700; }
+  .c-title small { font-size: 11.5px; color: var(--ink-2); }
+
+  .soft-btn {
+    border: 1px solid var(--border); background: var(--surface-solid); color: var(--ink);
+    padding: 7px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: transform .22s var(--bounce), background .2s;
+  }
+  .soft-btn:active { transform: scale(0.93); }
+  .soft-btn.rose {
+    background: linear-gradient(135deg, #EC86A2, #DF6C8E); color: #fff; border: none;
+    box-shadow: 0 8px 20px rgba(229, 122, 152, 0.34);
+  }
+  .soft-btn.sage { background: var(--sage); color: #fff; border: none; }
+
+  /* ============ TAB 1: 月相周期环 + 经期开关 + 心情温度计 ============ */
+  .cycle-card {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 18px 16px 18px; overflow: hidden;
+  }
+  .halo-wrap { position: relative; width: 222px; height: 222px; display: grid; place-items: center; margin-bottom: 12px; }
+  .halo-center {
+    position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 144px;
+  }
+  .phase-pill {
+    padding: 3px 10px; border-radius: 9999px; font-size: 10.5px; font-weight: 700;
+    background: var(--rose-soft); color: var(--rose);
+  }
+  .halo-center h2 { font-family: var(--font-serif); font-size: 27px; font-weight: 600; line-height: 1.15; }
+  .halo-center p { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; }
+
+  .cycle-legend {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .c-leg-item {
+    border: none; background: transparent; cursor: pointer; padding: 3px 6px; border-radius: 99px;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; color: var(--ink-2);
+    transition: background .2s, color .2s;
+  }
+  .c-leg-item i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .c-leg-item.active { background: var(--surface-soft); color: var(--ink); font-weight: 700; }
+
+  .care-whisper {
+    width: 100%; padding: 10px 13px; border-radius: 16px; background: var(--surface-soft);
+    font-size: 12px; line-height: 1.5; color: var(--ink-2); margin: 4px 0 13px; text-align: left;
+  }
+
+  /* 粒子花瓣 */
+  .petal {
+    position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+    border-radius: 70% 30% 70% 30%; pointer-events: none; z-index: 15;
+    animation: petalFly .8s var(--spring) forwards;
+  }
+  @keyframes petalFly {
+    0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py))) scale(0) rotate(140deg); opacity: 0; }
+  }
+
+  /* 连续变形心情温度计 */
+  .mood-meter { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .mood-slider { flex: 1; accent-color: var(--rose); cursor: pointer; height: 6px; }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; }
+  .sym-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--border);
+    background: var(--surface-solid); color: var(--ink-2); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .22s var(--bounce);
+  }
+  .sym-tag.active { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); transform: scale(1.03); }
+  .sym-tag.disabled { opacity: 0.44; }
+  .sym-tag.add-tag-btn {
+    border-style: dashed; border-color: var(--rose); color: var(--rose); background: transparent;
+  }
+  .tag-del {
+    width: 15px; height: 15px; border-radius: 50%; border: none;
+    background: rgba(229, 122, 152, 0.2); color: var(--rose);
+    font-size: 10px; line-height: 1; display: grid; place-items: center; cursor: pointer;
+    margin-right: -4px;
+  }
+  .tag-del:hover { background: var(--rose); color: #fff; }
+  .custom-tag-bar {
+    display: none; gap: 6px; margin-top: 10px;
+  }
+  .custom-tag-bar.open { display: flex; }
+  .custom-tag-input {
+    flex: 1; border: 1px solid var(--border); outline: none; background: var(--surface-solid);
+    color: var(--ink); border-radius: 9999px; padding: 7px 13px; font-size: 12px;
+  }
+  .mood-saved-preview {
+    margin-top: 10px; padding: 9px 12px; border-radius: 14px; background: var(--surface-soft);
+    font-size: 11.5px; line-height: 1.5; color: var(--ink-2); display: none;
+  }
+  .mood-saved-preview.show { display: block; }
+  .mood-action-row {
+    margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mood-textarea {
+    width: 100%; min-height: 92px; resize: none; border: 1px solid var(--border); outline: none;
+    background: var(--surface-soft); color: var(--ink); border-radius: 18px;
+    padding: 12px 14px; font-family: inherit; font-size: 13.5px; line-height: 1.55; margin-bottom: 14px;
+  }
+  .mood-textarea::placeholder { color: var(--ink-3); }
+
+  /* 快捷体重条 */
+  .weight-quick {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+  }
+  .weight-quick strong { font-family: var(--font-serif); font-size: 26px; font-variant-numeric: tabular-nums; }
+  .weight-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700;
+    background: var(--sage-soft); color: var(--sage); margin-left: 6px;
+  }
+
+  /* ============ TAB 2: 实体叠页台历 + 3D 玉石/果冻圆点日历（零边框重叠） ============ */
+  .cal-deck-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+  /* 实体台历下方叠页立体层 */
+  .cal-deck-wrap::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px; bottom: -7px; height: 26px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 22px rgba(145, 92, 86, 0.1);
+    z-index: 0;
+  }
+  .cal-paper-card {
+    position: relative; z-index: 2;
+    border-radius: 28px;
+    padding: 18px 14px 16px;
+    background: linear-gradient(180deg, var(--surface-solid) 0%, var(--bg) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 14px 32px rgba(145, 92, 86, 0.1),
+      0 2px 6px rgba(145, 92, 86, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  body.night .cal-paper-card {
+    border-color: rgba(255, 224, 236, 0.12);
+    background: linear-gradient(180deg, #261F31 0%, #1C1625 100%);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* 一体化清爽年月切换顶栏 */
+  .cal-nav-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 0 2px;
+  }
+  .cal-nav-btns { display: flex; align-items: center; gap: 4px; }
+  .cal-step {
+    width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--surface-soft); color: var(--ink-2);
+    font-size: 13px; font-weight: 700; display: grid; place-items: center;
+    transition: transform .18s var(--bounce), background .2s, color .2s;
+  }
+  .cal-step:hover { background: var(--rose-soft); color: var(--rose); }
+  .cal-step:active { transform: scale(0.88); }
+  .cal-ym-title {
+    font-family: var(--font-serif); font-size: 17px; font-weight: 700;
+    color: var(--ink); letter-spacing: .3px; font-variant-numeric: tabular-nums;
+  }
+
+  .cal-legend {
+    display: flex; justify-content: center; gap: 14px;
+    font-size: 10.5px; color: var(--ink-2); margin-bottom: 14px;
+    padding-bottom: 11px; border-bottom: 1px solid var(--border);
+  }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .cal-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .cal-weekdays, .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    row-gap: 6px; column-gap: 2px; justify-items: center; align-items: center;
+  }
+  .cal-weekdays { font-size: 11px; color: var(--ink-3); font-weight: 600; margin-bottom: 8px; }
+
+  /* 干净呼吸感日期单元：默认无框，仅状态与选中呈现 3D 圆润立体感，绝不碰边重叠 */
+  .cal-day {
+    width: 38px; height: 42px;
+    border: none; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    color: var(--ink); padding: 0; position: relative;
+  }
+  .cal-day.empty { pointer-events: none; }
+
+  .cal-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+    border: 1.5px solid transparent;
+    transition: transform .22s var(--bounce), box-shadow .22s ease, background .22s ease;
+  }
+  .cal-day:active .cal-orb { transform: scale(0.9); }
+
+  /* 今天未选中时的温柔标识 */
+  .cal-day.is-today .cal-orb { color: var(--rose); font-weight: 800; }
+
+  /* 经期：3D 玫瑰果冻水晶圆 */
+  .cal-day.period .cal-orb {
+    background: linear-gradient(145deg, #F59BB4 0%, #DF6C8E 100%);
+    color: #fff;
+    box-shadow:
+      0 5px 11px rgba(229, 122, 152, 0.34),
+      inset 0 2px 3px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 4px rgba(176, 62, 96, 0.25);
+  }
+
+  /* 预测经期：轻盈柔粉虚线圆 */
+  .cal-day.predicted .cal-orb {
+    background: var(--rose-soft);
+    border: 1.5px dashed rgba(229, 122, 152, 0.68);
+    color: var(--rose);
+  }
+
+  /* 排卵期：暖蜜桃柔和圆 */
+  .cal-day.ovul .cal-orb {
+    background: linear-gradient(145deg, #FFF1E4 0%, #FCE0C8 100%);
+    color: #B85F2D;
+    box-shadow: 0 3px 8px rgba(240, 163, 115, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  }
+  body.night .cal-day.ovul .cal-orb { background: rgba(240, 163, 115, 0.22); color: #F7BC94; box-shadow: none; }
+
+  /* 安全期：极清透鼠尾草柔绿圆（干净有呼吸感） */
+  .cal-day.safe .cal-orb {
+    background: rgba(104, 168, 137, 0.13);
+    color: #3D7A5C;
+  }
+  body.night .cal-day.safe .cal-orb { background: rgba(104, 168, 137, 0.18); color: #8DD1AF; }
+
+  /* 选中态：纯白玉石立体浮起圆（经期则变为深莓果宝石圆）——完全在 34px 空间内，0 外环重叠 */
+  .cal-day.selected:not(.period) .cal-orb {
+    background: linear-gradient(145deg, #FFFFFF 0%, #FBEFF2 100%);
+    color: var(--rose); font-weight: 800;
+    border-color: rgba(229, 122, 152, 0.28);
+    box-shadow:
+      0 7px 16px rgba(175, 95, 108, 0.24),
+      0 2px 4px rgba(175, 95, 108, 0.1),
+      inset 0 2px 3px rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
+  }
+  body.night .cal-day.selected:not(.period) .cal-orb {
+    background: linear-gradient(145deg, #3C2D47 0%, #2C2036 100%);
+    color: #F8A9C0; border-color: rgba(248, 169, 192, 0.35);
+    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+  }
+  .cal-day.selected.period .cal-orb {
+    background: linear-gradient(145deg, #EA6F95 0%, #C64870 100%);
+    color: #fff; font-weight: 800;
+    box-shadow:
+      0 8px 18px rgba(198, 72, 112, 0.45),
+      inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    transform: translateY(-2px);
+  }
+
+  /* 底部小指示：选中变小横杠，平时有心情记录显示柔和色点 */
+  .cal-ind {
+    width: 4.5px; height: 4.5px; border-radius: 99px;
+    transition: width .24s var(--bounce), background .2s;
+  }
+  .cal-day.selected .cal-ind {
+    width: 12px; height: 3px; background: var(--rose) !important; opacity: 1 !important;
+  }
+
+  /* 高级手账风当日详情卡片（去碎片胶囊，3 栏秩序 + 信笺正文） */
+  .journal-card { padding: 16px 16px 14px; }
+  .j-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 13px;
+  }
+  .j-date-group { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+  .j-date {
+    font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--ink);
+    line-height: 1; white-space: nowrap;
+  }
+  .j-phase-badge {
+    padding: 3px 9px; border-radius: 9999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    background: var(--surface-soft); color: var(--ink-2);
+  }
+  .j-phase-badge.period { background: var(--rose-soft); color: var(--rose); }
+  .j-phase-badge.ovul { background: var(--peach-soft); color: #C26D3A; }
+  .j-phase-badge.safe { background: var(--sage-soft); color: var(--sage); }
+  .j-phase-badge.predicted { background: var(--rose-soft); color: var(--rose); }
+
+  /* 3 格等宽手账指标栏 */
+  .j-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-soft); border-radius: 18px; padding: 11px 6px;
+    margin-bottom: 12px;
+  }
+  .j-metric {
+    text-align: center; padding: 0 6px; position: relative;
+  }
+  .j-metric + .j-metric::before {
+    content: ""; position: absolute; left: 0; top: 18%; bottom: 18%;
+    width: 1px; background: var(--border);
+  }
+  .j-metric small {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10.5px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600;
+  }
+  .j-metric small i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .j-metric strong {
+    display: block; font-size: 13.5px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 信笺感心情文字区（无畸形 border-left 弧线） */
+  .j-letter {
+    position: relative;
+    padding: 13px 14px 11px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, var(--surface-soft) 100%);
+    border: 1px solid var(--border);
+  }
+  body.night .j-letter { background: rgba(255, 232, 240, 0.05); }
+  .j-quote-mark {
+    position: absolute; top: 6px; right: 12px;
+    font-family: Georgia, serif; font-size: 32px; line-height: 1;
+    color: var(--rose); opacity: 0.2; pointer-events: none;
+  }
+  .j-letter-text {
+    font-size: 13px; line-height: 1.65; color: var(--ink);
+    margin-bottom: 10px; padding-right: 16px;
+  }
+  .j-letter-text.empty { color: var(--ink-3); font-size: 12px; }
+  .j-letter-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .j-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .j-tags span {
+    font-size: 11px; font-weight: 600; color: var(--rose); opacity: 0.88;
+  }
+  .j-edit-link {
+    border: none; background: transparent; cursor: pointer; flex-shrink: 0;
+    font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px;
+    transition: color .2s;
+  }
+  .j-edit-link:hover { color: var(--rose); }
+
+  /* ============ TAB 3: 经期规律趋势 + 体重吸附曲线 + 心情光谱 ============ */
+  .summary-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sum-tile {
+    padding: 11px 8px; border-radius: 18px; background: var(--surface-soft); text-align: center;
+  }
+  .sum-tile strong { display: block; font-family: var(--font-serif); font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sum-tile small { font-size: 10.5px; color: var(--ink-2); }
+
+  /* 年份切换 + 12个月竖向周期规律图（一屏尽览全年） */
+  .year-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+  }
+  .year-switcher {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+    border-radius: 9999px; background: var(--surface-soft); border: 1px solid var(--border);
+  }
+  .year-nav {
+    width: 24px; height: 24px; border-radius: 50%; border: none; background: transparent;
+    color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+  }
+  .year-nav:disabled { opacity: .3; cursor: default; }
+  .year-label { font-family: var(--font-serif); font-size: 14px; font-weight: 700; padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+  .view-mini-seg {
+    display: inline-flex; padding: 3px; border-radius: 9999px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+  }
+  .view-mini-seg button {
+    border: none; background: transparent; padding: 4px 10px; border-radius: 9999px;
+    font-size: 11px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: all .2s;
+  }
+  .view-mini-seg button.active { background: var(--surface-solid); color: var(--rose); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  /* 12 个月竖柱图容器（带正常周期 26~30 天参考带） */
+  .year-chart-wrap {
+    position: relative; height: 152px; padding: 14px 4px 22px; margin-bottom: 8px;
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end;
+  }
+  .ref-band {
+    position: absolute; left: 0; right: 0;
+    /* 严格与 JS 量程 18~36 天 × 96px 对齐：bottom = 22 + (26-18)/18*96 = 65px */
+    bottom: 65px; height: 21px;
+    background: rgba(104, 168, 137, 0.13);
+    border-top: 1px dashed rgba(104, 168, 137, 0.5);
+    border-bottom: 1px dashed rgba(104, 168, 137, 0.5);
+    pointer-events: none; z-index: 0;
+  }
+  .ref-band span {
+    position: absolute; left: 2px; top: -15px; font-size: 9px; color: var(--sage); font-weight: 700;
+  }
+  .m-col {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    cursor: pointer;
+  }
+  .m-bar-shell {
+    width: 12px; border-radius: 99px; overflow: hidden;
+    background: var(--surface-soft);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    transition: transform .26s var(--bounce), width .2s, box-shadow .24s;
+  }
+  .m-seg-period { width: 100%; background: var(--rose); }
+  .m-seg-safe { width: 100%; background: rgba(104, 168, 137, 0.72); }
+  .m-seg-ovul { width: 100%; background: rgba(240, 163, 115, 0.85); }
+  .m-col.abnormal .m-val-tip { opacity: 1; color: #D97736; }
+  .m-col.selected .m-bar-shell {
+    width: 15px; transform: scaleY(1.04);
+    box-shadow: 0 4px 12px rgba(229, 122, 152, 0.36);
+    outline: 2px solid var(--rose); outline-offset: 1px;
+  }
+  .m-val-tip {
+    font-size: 9px; font-weight: 700; color: var(--ink-2); opacity: 0; transition: opacity .2s;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-col.selected .m-val-tip { opacity: 1; color: var(--rose); }
+  .m-lbl {
+    position: absolute; bottom: -19px; font-size: 9.5px; font-weight: 600; color: var(--ink-3);
+  }
+  .m-col.selected .m-lbl { color: var(--rose); font-weight: 800; }
+
+  /* 列表明细模式（限高内部滚动，不撑爆页面） */
+  .cycle-list-scroll { max-height: 178px; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+  .cycle-bar-row {
+    display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+    margin-bottom: 6px; cursor: pointer; padding: 5px 6px; border-radius: 12px; transition: background .2s;
+  }
+  .cycle-bar-row.active, .cycle-bar-row:hover { background: var(--surface-soft); }
+  .cycle-bar-row small { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+  .cycle-track { height: 12px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; display: flex; }
+  .c-seg-period { background: var(--rose); height: 100%; }
+  .c-seg-safe { background: rgba(104, 168, 137, 0.72); height: 100%; }
+  .c-seg-ovul { background: rgba(240, 163, 115, 0.85); height: 100%; }
+
+  /* 体重曲线（带粉色经期水肿参考带） */
+  .chart-scrub { cursor: crosshair; touch-action: none; }
+  .w-big { font-family: var(--font-serif); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 心情光谱条 */
+  .spectrum-bar { height: 16px; border-radius: 99px; overflow: hidden; display: flex; gap: 3px; margin: 10px 0 12px; }
+  .spectrum-bar i { display: block; height: 100%; border-radius: 4px; }
+  .spec-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-2); }
+  .spec-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .spec-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* ============ 底部轻盈磨砂胶囊导航栏（3-Tab：今日 / 月历 / 趋势） ============ */
+  .dock {
+    position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 40;
+    height: 62px; padding: 5px; border-radius: 9999px;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    box-shadow: 0 12px 30px rgba(140, 88, 82, 0.14);
+    display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+  }
+  .dock-slider {
+    position: absolute; top: 5px; left: 5px; width: calc((100% - 10px) / 3); height: 52px;
+    border-radius: 9999px; background: var(--rose-soft);
+    transition: transform .38s var(--bounce); z-index: 1;
+  }
+  .dock-btn {
+    position: relative; z-index: 2; height: 52px; border: none; background: none; cursor: pointer;
+    color: var(--ink-3); font-size: 10.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    transition: color .22s;
+  }
+  .dock-btn.active { color: var(--rose); }
+  .dock-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
+
+  /* ============ 可下拉磁吸半屏抽屉（0.1kg 精密体重游标尺 + 流量记录） ============ */
+  .sheet-bg { position: absolute; inset: 0; z-index: 70; background: rgba(40, 24, 28, 0.36); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 74%; z-index: 72;
+    background: var(--surface-solid); border-top: 1px solid var(--border); border-radius: 32px 32px 0 0;
+    padding: 10px 20px 28px; transform: translateY(100%); transition: transform .42s var(--spring);
+    touch-action: none;
+  }
+  .sheet.dragging { transition: none; }
+  .grabber { width: 42px; height: 4px; border-radius: 99px; background: var(--ink-3); opacity: .45; margin: 0 auto 16px; }
+
+  .ruler-track {
+    position: relative; height: 48px; border-radius: 18px; background: var(--surface-soft);
+    border: 1px solid var(--border); overflow: hidden; cursor: ew-resize; touch-action: none;
+    display: flex; align-items: center; padding: 0 12px; margin: 10px 0 16px;
+  }
+  .ruler-ticks { width: 100%; height: 24px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+  .ruler-ticks i { width: 1.5px; height: 10px; background: var(--ink-2); opacity: .35; }
+  .ruler-ticks i:nth-child(5n+1) { height: 20px; opacity: .8; background: var(--rose); }
+  .ruler-thumb {
+    position: absolute; top: 50%; transform: translate(-50%,-50%);
+    width: 18px; height: 32px; border-radius: 99px; background: var(--rose);
+    box-shadow: 0 4px 14px rgba(229,122,152,0.5); pointer-events: none;
+  }
+  #rulerWeightInput::-webkit-inner-spin-button, #rulerWeightInput::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  #rulerWeightInput { -moz-appearance: textfield; }
+
+  .toast {
+    position: absolute; top: 54px; left: 50%; transform: translate(-50%, -14px); z-index: 80;
+    padding: 8px 16px; border-radius: 9999px; background: var(--ink); color: var(--bg);
+    font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .28s var(--bounce); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 820px) {
+    .mode-bar { display: none; }
+    .stage { padding: 0; }
+    .phone { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; padding: 0; box-shadow: none; }
+    .screen, .screen-inner { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="mode-bar">
+    <button class="mode-btn active" id="btnDay" onclick="setNight(false)">蜜桃奶油（日间）</button>
+    <button class="mode-btn" id="btnNight" onclick="setNight(true)">月夜薰衣草（睡前护眼）</button>
+    <button class="mode-btn" onclick="openWeightSheet()">+ 记体重与经量</button>
+  </div>
+
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="screen-inner">
+        <div class="ambient"></div>
+        <div class="status-bar"><span>9:41</span><span style="font-size:11px;">5G · 100%</span></div>
+        <div class="island"></div>
+        <div class="top-blur"></div>
+        <div class="toast" id="toast"></div>
+
+        <!-- ==================== TAB 1: 今日月相周期 + 心情温度计 + 体重快捷卡 ==================== -->
+        <section class="panel active" id="p-0">
+          <div class="p-head">
+            <div><small>12月28日 · LUNA CARE</small><h1>早安，<em>小满</em></h1></div>
+            <button class="soft-btn" onclick="setNight(!document.body.classList.contains('night'))">☾ 护眼</button>
+          </div>
+
+          <!-- 柔和周期呼吸花环 -->
+          <div class="card cycle-card" id="cycleCard">
+            <div class="halo-wrap">
+              <svg viewBox="0 0 222 222" width="222" height="222" id="cycleHaloSvg"></svg>
+              <div class="halo-center">
+                <span class="phase-pill" id="phasePill">黄体期 · 第 22 天</span>
+                <h2 id="cycleMainText">距经期 6 天</h2>
+                <p id="cycleSubText">预计 1月3日 来访 · 周期很规律</p>
+              </div>
+            </div>
+
+            <!-- 三色周期颜色含义图例（点击可查看对应阶段说明） -->
+            <div class="cycle-legend" id="cycleLegend">
+              <button class="c-leg-item" data-phase="period" onclick="showPhaseInfo('period', this)"><i style="background:#E57A98"></i>经期</button>
+              <button class="c-leg-item active" data-phase="safe" onclick="showPhaseInfo('safe', this)"><i style="background:#68A889"></i>安全期</button>
+              <button class="c-leg-item" data-phase="ovul" onclick="showPhaseInfo('ovul', this)"><i style="background:#F0A373"></i>排卵/易孕期</button>
+            </div>
+
+            <div class="care-whisper" id="careWhisper">
+              温柔提示：这几天可能会有点容易犯困或想吃甜食，这是正常的激素波动，允许自己慢一点，晚上记得早点泡泡脚。
+            </div>
+
+            <button class="soft-btn rose" style="width:100%;padding:13px;font-size:14px;" id="periodToggleBtn" onclick="togglePeriodToday(this)">
+              记录：大姨妈今天来了
+            </button>
+          </div>
+
+          <!-- 今日心情精简入口卡（点击弹开完整心情记录弹窗） -->
+          <div class="card weight-quick" onclick="openMoodSheet(TODAY_KEY)">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+              <svg width="44" height="44" viewBox="0 0 52 52" style="flex-shrink:0;">
+                <circle cx="26" cy="26" r="23" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
+                <circle id="homeCheekL" cx="15" cy="29" r="3.6" fill="#E57A98" opacity="0.45"/>
+                <circle id="homeCheekR" cx="37" cy="29" r="3.6" fill="#E57A98" opacity="0.45"/>
+                <circle cx="19" cy="22" r="2.2" fill="var(--ink)"/><circle cx="33" cy="22" r="2.2" fill="var(--ink)"/>
+                <path id="homeFaceMouth" d="M18 32 Q26 36 34 32" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round"/>
+              </svg>
+              <div style="min-width:0;">
+                <small style="font-size:11.5px;color:var(--ink-2);display:block;margin-bottom:2px;">今日心情手账</small>
+                <strong id="homeMoodTitle" style="font-family:var(--font-serif);font-size:19px;display:block;line-height:1.2;">松弛平静</strong>
+                <small id="homeMoodSub" style="font-size:11px;color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">点击记录心情、标签与文字小记</small>
+              </div>
+            </div>
+            <span class="soft-btn rose" id="homeMoodBtn" style="padding:8px 13px;flex-shrink:0;">记心情 ↗</span>
+          </div>
+
+          <!-- 快捷今日体重（点击拉起 0.1kg 精密游标尺抽屉） -->
+          <div class="card weight-quick" onclick="openWeightSheet()">
+            <div>
+              <small style="font-size:11.5px;color:var(--ink-2);display:block;margin-bottom:2px;">今日晨起体重（点击滑动记录）</small>
+              <div><strong id="todayWeightDisplay">51.4 kg</strong><span class="weight-badge" id="weightDeltaBadge">-0.2 kg · 很稳定</span></div>
+            </div>
+            <span class="soft-btn rose" style="padding:8px 13px;">记体重 ↗</span>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: 实体叠页台历 + 3D 玉石/果冻圆点日历 ==================== -->
+        <section class="panel" id="p-1">
+          <div class="p-head">
+            <div><small>CYCLE CALENDAR</small><h1 id="calPageHeading">2026年 <em>12月</em></h1></div>
+            <button class="soft-btn" style="font-size:11.5px;padding:6px 12px;" onclick="jumpCalToday()">回今天</button>
+          </div>
+
+          <div class="cal-deck-wrap">
+            <div class="cal-paper-card">
+              <!-- 清爽一体化年月切换顶栏 -->
+              <div class="cal-nav-row">
+                <div class="cal-nav-btns">
+                  <button class="cal-step" onclick="shiftCalYear(-1)" title="上一年">«</button>
+                  <button class="cal-step" onclick="shiftCalMonth(-1)" title="上一月">‹</button>
+                </div>
+                <span class="cal-ym-title" id="calYmTitle">2026年 12月</span>
+                <div class="cal-nav-btns">
+                  <button class="cal-step" onclick="shiftCalMonth(1)" title="下一月">›</button>
+                  <button class="cal-step" onclick="shiftCalYear(1)" title="下一年">»</button>
+                </div>
+              </div>
+
+              <div class="cal-legend">
+                <span><i style="background:var(--rose)"></i>经期</span>
+                <span><i style="border:1.5px dashed var(--rose);background:var(--rose-soft)"></i>预测</span>
+                <span><i style="background:var(--peach)"></i>排卵期</span>
+                <span><i style="background:var(--sage)"></i>安全期</span>
+              </div>
+
+              <div class="cal-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+          </div>
+
+          <!-- 点击日期联动手账详情卡 -->
+          <div class="card" id="calDetailBox"></div>
+        </section>
+
+        <!-- ==================== TAB 3: 大姨妈规律趋势 + 体重曲线 + 心情光谱 ==================== -->
+        <section class="panel" id="p-2">
+          <div class="p-head">
+            <div><small>CYCLE & BODY TRENDS</small><h1>周期与 <em>变化</em> 趋势</h1></div>
+            <button class="soft-btn rose" onclick="openWeightSheet()">+ 记体重</button>
+          </div>
+
+          <!-- 1. 大姨妈全年 12 个月规律趋势（支持多年份切换 + 全年柱图/明细双视图） -->
+          <div class="card">
+            <div class="c-title"><strong>大姨妈周期趋势</strong><small id="cycleRegTip">非常规律</small></div>
+
+            <div class="year-bar">
+              <div class="year-switcher">
+                <button class="year-nav" id="yearPrevBtn" onclick="stepYear(-1)">‹</button>
+                <span class="year-label" id="activeYearLabel">2026年</span>
+                <button class="year-nav" id="yearNextBtn" onclick="stepYear(1)">›</button>
+              </div>
+              <div class="view-mini-seg">
+                <button class="active" id="segChartBtn" onclick="setCycleView('chart')">全年12月</button>
+                <button id="segListBtn" onclick="setCycleView('list')">明细表</button>
+              </div>
+            </div>
+
+            <div class="summary-3">
+              <div class="sum-tile"><strong id="sumAvgCycle">28.4天</strong><small>年度平均周期</small></div>
+              <div class="sum-tile"><strong id="sumAvgPeriod">5.0天</strong><small>平均经期</small></div>
+              <div class="sum-tile"><strong id="sumRange" style="color:var(--rose);">27–32天</strong><small>波动区间</small></div>
+            </div>
+
+            <div id="cycleHistoryContainer"></div>
+            <div style="display:flex;justify-content:center;gap:14px;font-size:10.5px;color:var(--ink-3);margin:2px 0 8px;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:var(--rose);display:inline-block;"></i>经期</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:var(--sage);display:inline-block;"></i>安全期</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:var(--peach);display:inline-block;"></i>排卵/易孕期</span>
+            </div>
+            <div id="cycleHistoryNote" style="margin-top:4px;padding:10px 12px;border-radius:14px;background:var(--surface-soft);font-size:12px;line-height:1.5;color:var(--ink-2);"></div>
+          </div>
+
+          <!-- 2. 体重变化可横扫折线图（粉色经期储水参考带） -->
+          <div class="card">
+            <div class="c-title"><strong>体重变化趋势（横扫查看）</strong><small id="wScrubDate">粉色区间为经期易储水期</small></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+              <span class="w-big" id="wScrubVal">51.4 kg</span>
+              <small id="wScrubHint" style="font-size:11.5px;color:var(--sage);font-weight:600;">近 10 天平稳回落</small>
+            </div>
+            <div class="chart-scrub" id="wChartWrap">
+              <svg viewBox="0 0 320 96" width="100%" height="96" id="wChartSvg"></svg>
+            </div>
+          </div>
+
+          <!-- 3. 本月心情光谱分析 -->
+          <div class="card">
+            <div class="c-title"><strong>本月心情光谱</strong><small>已记录 24 天</small></div>
+            <div class="spectrum-bar">
+              <i style="width:36%;background:#68A889"></i>
+              <i style="width:28%;background:#F0A373"></i>
+              <i style="width:18%;background:#9E8CE8"></i>
+              <i style="width:12%;background:#E57A98"></i>
+              <i style="width:6%;background:#CBD5E1"></i>
+            </div>
+            <div class="spec-legend">
+              <span><i style="background:#68A889"></i>明媚开心 36%</span>
+              <span><i style="background:#F0A373"></i>平静松弛 28%</span>
+              <span><i style="background:#9E8CE8"></i>困倦想躺 18%</span>
+              <span><i style="background:#E57A98"></i>敏感委屈 12%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 底部温柔磨砂胶囊导航栏 -->
+        <nav class="dock">
+          <div class="dock-slider" id="dockSlider"></div>
+          <button class="dock-btn active" onclick="switchTab(0)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>今日</span>
+          </button>
+          <button class="dock-btn" onclick="switchTab(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>月历</span>
+          </button>
+          <button class="dock-btn" onclick="switchTab(2)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 17 9 11 13 15 21 7"/></svg>
+            <span>趋势</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 可下拉磁吸半屏抽屉：0.1kg 精密体重游标尺 + 经量选择 -->
+      <div class="sheet-bg" id="sheetBg" onclick="closeWeightSheet()"></div>
+      <div class="sheet" id="weightSheet">
+        <div class="grabber"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-family:var(--font-serif);font-size:19px;">记录今日体重与状态</strong>
+          <button class="soft-btn" onclick="closeWeightSheet()">收起</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 4px;">
+          <button class="cal-step" style="width:36px;height:36px;font-size:16px;" onclick="stepDraftWeight(-0.1)" title="-0.1 kg">−</button>
+          <div style="text-align:center;">
+            <div style="display:inline-flex;align-items:baseline;gap:4px;">
+              <input id="rulerWeightInput" type="number" step="0.1" min="25" max="200" value="51.4"
+                oninput="onWeightInput(this.value)"
+                style="width:112px;border:none;outline:none;background:transparent;text-align:center;font-family:var(--font-serif);font-size:38px;font-weight:700;color:var(--rose);font-variant-numeric:tabular-nums;" />
+              <span style="font-size:16px;font-weight:700;color:var(--ink-2);">kg</span>
+            </div>
+            <small style="display:block;font-size:11px;color:var(--ink-2);">滑尺 30–120kg · 点数字可直输 (25–200kg)</small>
+          </div>
+          <button class="cal-step" style="width:36px;height:36px;font-size:16px;" onclick="stepDraftWeight(0.1)" title="+0.1 kg">+</button>
+        </div>
+        <div class="ruler-track" id="wRuler" style="margin-bottom:4px;">
+          <div class="ruler-ticks" id="wRulerTicks"></div>
+          <div class="ruler-thumb" id="wRulerThumb" style="left:24%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3);padding:0 4px;margin-bottom:14px;">
+          <span>30 kg</span><span>60 kg</span><span>90 kg</span><span>120 kg</span>
+        </div>
+        <small style="display:block;font-size:12px;font-weight:700;margin-bottom:8px;">今日经量（经期时可选）</small>
+        <div class="tag-cloud" id="flowTags" style="margin-bottom:18px;">
+          <button class="sym-tag active" onclick="pickFlow(this)">无经期</button>
+          <button class="sym-tag" onclick="pickFlow(this)">少量 · 护垫</button>
+          <button class="sym-tag" onclick="pickFlow(this)">适中 · 舒缓</button>
+          <button class="sym-tag" onclick="pickFlow(this)">偏多 · 多喝温水</button>
+        </div>
+        <button class="soft-btn rose" style="width:100%;padding:14px;font-size:14.5px;" onclick="saveWeightAndState()">保存记录并同步趋势 ✓</button>
+      </div>
+
+      <!-- 下方弹出：整合版心情记录弹窗（心情温度计 + 标签增删 + 选填文字小记） -->
+      <div class="sheet-bg" id="moodSheetBg" onclick="closeMoodSheet()"></div>
+      <div class="sheet" id="moodSheet" style="height:78%;overflow-y:auto;">
+        <div class="grabber"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong id="moodSheetTitle" style="font-family:var(--font-serif);font-size:19px;">记录今日心情</strong>
+          <button class="soft-btn" onclick="closeMoodSheet()">收起</button>
+        </div>
+
+        <!-- 1. 连续变形心情温度计 -->
+        <div style="padding:12px 14px;border-radius:18px;background:var(--surface-soft);margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <small style="font-size:12px;font-weight:700;color:var(--ink);">心情温度</small>
+            <strong id="moodWord" style="font-size:13px;color:var(--rose);">松弛平静</strong>
+          </div>
+          <div class="mood-meter" style="margin-bottom:0;">
+            <svg width="50" height="50" viewBox="0 0 52 52" style="flex-shrink:0;">
+              <circle cx="26" cy="26" r="23" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
+              <circle id="cheekL" cx="15" cy="29" r="3.6" fill="#E57A98" opacity="0.45"/>
+              <circle id="cheekR" cx="37" cy="29" r="3.6" fill="#E57A98" opacity="0.45"/>
+              <circle cx="19" cy="22" r="2.2" fill="var(--ink)"/><circle cx="33" cy="22" r="2.2" fill="var(--ink)"/>
+              <path id="faceMouth" d="M18 32 Q26 36 34 32" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+            <input class="mood-slider" id="moodRange" type="range" min="0" max="100" value="72" oninput="onMoodSlide(this.value)" />
+          </div>
+        </div>
+
+        <!-- 2. 状态标签（默认不可删，自定义可增删，最多选 3 个） -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <small style="font-size:12px;font-weight:700;">状态标签 <span id="tagCountHint" style="color:var(--rose);font-weight:700;">(2/3)</span></small>
+          <small style="font-size:11px;color:var(--ink-3);">最多选 3 个 · 自定义可删</small>
+        </div>
+        <div class="tag-cloud" id="symTags" style="margin-bottom:10px;"></div>
+        <div class="custom-tag-bar" id="customTagBar" style="margin-bottom:12px;">
+          <input class="custom-tag-input" id="customTagInput" maxlength="10" placeholder="输入自定义标签，如：喝了热奶茶" onkeydown="if(event.key==='Enter') confirmAddTag()" />
+          <button class="soft-btn rose" style="padding:6px 12px;font-size:11.5px;" onclick="confirmAddTag()">添加</button>
+          <button class="soft-btn" style="padding:6px 10px;font-size:11.5px;" onclick="toggleAddTagBar(false)">取消</button>
+        </div>
+
+        <!-- 3. 选填文字小记 -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;">
+          <small style="font-size:12px;font-weight:700;">心情小记</small>
+          <small style="font-size:11px;color:var(--ink-3);">选填 · 留空也可直接提交</small>
+        </div>
+        <textarea class="mood-textarea" id="moodNoteTextarea" placeholder="想记录点什么吗？比如今天吃到好吃的、或一点小情绪（选填）…"></textarea>
+
+        <button class="soft-btn rose" style="width:100%;padding:14px;font-size:14.5px;" onclick="submitTodayMood()">提交并保存心情 ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= 全局状态与数据 ================= */
+  let isPeriodNow = false;
+  let cycleDay = 22;
+  let todayWeight = 51.4;
+  let draftWeight = 51.4;
+  let todayMoodScore = 72;
+  let todayFlow = '无经期';
+  let todayMoodSavedNote = '';
+  let todayMoodSaved = false;
+  let selectedSym = new Set(['想吃甜食', '睡得很好']);
+  // isDefault: true 的系统默认标签不允许删除；用户新增的 isDefault: false 可自由删除
+  let moodTagPool = [
+    { text: '小腹微胀', isDefault: true },
+    { text: '想吃甜食', isDefault: true },
+    { text: '睡得很好', isDefault: true },
+    { text: '皮肤透亮', isDefault: true },
+    { text: '轻度水肿', isDefault: true },
+    { text: '精力充沛', isDefault: true },
+    { text: '有点犯困', isDefault: true }
+  ];
+
+  // 真实多年多月日历状态（今天固定为 2026-12-28）
+  const TODAY_KEY = '2026-12-28';
+  const TODAY_TS = Date.UTC(2026, 11, 28);
+  const CYCLE_ANCHOR_TS = Date.UTC(2026, 11, 6); // 2026-12-06 为经期第1天，28天周期
+  let calYear = 2026;
+  let calMonth = 12; // 1-12
+  let selectedDateKey = TODAY_KEY;
+
+  // 用户手动标记/取消的经期覆写（key: 'YYYY-MM-DD' -> true/false）
+  const periodOverrides = {
+    '2026-12-06': true, '2026-12-07': true, '2026-12-08': true, '2026-12-09': true, '2026-12-10': true
+  };
+  const calRecords = {
+    '2026-11-09': { mood: '松弛平静', color: '#F0A373', weight: 51.9, flow: '适中 · 舒缓', tags: ['小腹微胀', '睡得很好'], note: '11 月经期第 2 天，早睡了一小时整个人都轻盈不少。' },
+    '2026-11-22': { mood: '明媚开心', color: '#68A889', weight: 51.3, flow: '', tags: ['精力充沛', '皮肤透亮'], note: '周末去公园晒太阳喝热拿铁，心情超好。' },
+    '2026-12-06': { mood: '有点累', color: '#E57A98', weight: 52.1, flow: '偏多 · 多喝温水', tags: ['小腹微胀', '有点犯困'], note: '经期第 1 天，喝了桂圆红枣茶，早点窝被窝休息。' },
+    '2026-12-07': { mood: '轻度敏感疲惫', color: '#E57A98', weight: 52.0, flow: '适中 · 舒缓', tags: ['想吃甜食', '轻度水肿'], note: '下午点了一杯去冰热可可，暖暖的瞬间被治愈。' },
+    '2026-12-08': { mood: '松弛平静', color: '#F0A373', weight: 51.8, flow: '适中 · 舒缓', tags: ['睡得很好'], note: '小腹舒服多了，晚饭后散步 20 分钟微出汗。' },
+    '2026-12-10': { mood: '松弛平静', color: '#68A889', weight: 51.6, flow: '少量 · 护垫', tags: ['精力充沛'], note: '经期快结束啦，水肿开始悄悄消退。' },
+    '2026-12-14': { mood: '开心明媚', color: '#68A889', weight: 51.1, flow: '', tags: ['皮肤透亮', '精力充沛'], note: '卵泡期皮肤状态超好！去吃了喜欢的轻食牛油果沙拉。' },
+    '2026-12-19': { mood: '开心明媚', color: '#68A889', weight: 51.2, flow: '', tags: ['精力充沛', '睡得很好'], note: '排卵日精力很好，顺便完成 30 分钟普拉提拉伸。' },
+    '2026-12-25': { mood: '开心明媚', color: '#68A889', weight: 51.6, flow: '', tags: ['想吃甜食', '皮肤透亮'], note: '圣诞和闺蜜喝热红酒，聊了一整个下午超开心。' },
+    '2026-12-28': { mood: '松弛平静', color: '#F0A373', weight: 51.4, flow: '', tags: ['想吃甜食', '睡得很好'], note: '今天状态平稳，记得晚上泡个暖暖的脚早点休息。' }
+  };
+
+  function fmtDateKey(y, m, d) {
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  function getDayPhase(y, m, d) {
+    const key = fmtDateKey(y, m, d);
+    const ts = Date.UTC(y, m - 1, d);
+    const diffDays = Math.round((ts - CYCLE_ANCHOR_TS) / 86400000);
+    const mod = ((diffDays % 28) + 28) % 28; // 0..27（第1天..第28天）
+    // 28天标准划分：0..4 经期(5天) | 5..8 经后安全期(4天) | 9..18 排卵/易孕期(10天) | 19..27 经前安全期(9天)
+    if (key in periodOverrides) {
+      if (periodOverrides[key]) return 'period';
+      return (mod >= 9 && mod <= 18) ? 'ovul' : 'safe';
+    }
+    if (ts > TODAY_TS) {
+      if (mod >= 0 && mod <= 4) return 'predicted';
+      if (mod >= 9 && mod <= 18) return 'ovul';
+      return 'safe';
+    }
+    if (mod >= 0 && mod <= 4) return 'period';
+    if (mod >= 9 && mod <= 18) return 'ovul';
+    return 'safe';
+  }
+
+  // 多年度 12 个月周期数据（支持 2024 / 2025 / 2026 年切换）
+  const cycleByYear = {
+    2024: [
+      { m: 1, len: 29, pLen: 5, date: '01/12–01/16', note: '冬季偏冷轻微腹痛，喝热红糖姜茶后明显舒缓。' },
+      { m: 2, len: 28, pLen: 5, date: '02/10–02/14', note: '春节作息平稳，经期体感舒适。' },
+      { m: 3, len: 30, pLen: 5, date: '03/10–03/14', note: '换季略推迟 2 天，经量正常。' },
+      { m: 4, len: 28, pLen: 4, date: '04/09–04/12', note: '规律周期，春游精力很好。' },
+      { m: 5, len: 27, pLen: 5, date: '05/07–05/11', note: '运动打卡勤快，几乎无经前水肿。' },
+      { m: 6, len: 29, pLen: 5, date: '06/03–06/07', note: '梅雨季稍感犯困，早睡恢复。' },
+      { m: 7, len: 33, pLen: 6, date: '07/02–07/07', note: '偏长提醒：当月加班熬夜较多，周期推迟至 33 天。' },
+      { m: 8, len: 29, pLen: 5, date: '08/04–08/08', note: '调整作息后迅速回到正常区间。' },
+      { m: 9, len: 28, pLen: 5, date: '09/02–09/06', note: '标准 28 天周期，无痛感。' },
+      { m: 10, len: 28, pLen: 5, date: '09/30–10/04', note: '长假出行放松，状态很轻盈。' },
+      { m: 11, len: 29, pLen: 5, date: '10/28–11/01', note: '入冬注意脚部保暖，体感平稳。' },
+      { m: 12, len: 28, pLen: 5, date: '11/26–11/30', note: '全年收尾规律，平均状态优秀。' }
+    ],
+    2025: [
+      { m: 1, len: 28, pLen: 5, date: '01/04–01/08', note: '开年规律，仅首日轻度嗜睡。' },
+      { m: 2, len: 27, pLen: 5, date: '02/01–02/05', note: '提前 1 天，经量适中。' },
+      { m: 3, len: 28, pLen: 4, date: '02/28–03/03', note: '春暖花开，经期无不适。' },
+      { m: 4, len: 29, pLen: 5, date: '03/28–04/01', note: '轻微想吃甜食，允许自己吃了小块蛋糕。' },
+      { m: 5, len: 28, pLen: 5, date: '04/26–04/30', note: '标准 28 天，状态很稳。' },
+      { m: 6, len: 28, pLen: 5, date: '05/24–05/28', note: '坚持每周 3 次普拉提，腰酸明显减轻。' },
+      { m: 7, len: 30, pLen: 5, date: '06/21–06/25', note: '暑期旅行换环境微延 2 天。' },
+      { m: 8, len: 27, pLen: 5, date: '07/21–07/25', note: '恢复平稳，注意少喝冰美式。' },
+      { m: 9, len: 28, pLen: 5, date: '08/17–08/21', note: '周期稳定，皮肤状态透亮。' },
+      { m: 10, len: 29, pLen: 5, date: '09/14–09/18', note: '平稳度过，经前轻微储水 0.4kg。' },
+      { m: 11, len: 28, pLen: 5, date: '10/13–10/17', note: '标准周期，睡眠质量很好。' },
+      { m: 12, len: 29, pLen: 5, date: '11/10–11/14', note: '2025 全年 12 轮都在正常参考带内！' }
+    ],
+    2026: [
+      { m: 1, len: 28, pLen: 5, date: '01/09–01/13', note: '非常标准，经量适中无痛感。' },
+      { m: 2, len: 29, pLen: 5, date: '02/06–02/10', note: '节后恢复作息，微延 1 天。' },
+      { m: 3, len: 27, pLen: 4, date: '03/07–03/10', note: '轻松度过，仅 4 天结束。' },
+      { m: 4, len: 28, pLen: 5, date: '04/03–04/07', note: '规律周期，春游步行心情明媚。' },
+      { m: 5, len: 28, pLen: 5, date: '05/01–05/05', note: '状态极佳，无明显经前波动。' },
+      { m: 6, len: 32, pLen: 6, date: '05/29–06/03', note: '偏长提醒：年中项目忙碌熬夜，周期拉长至 32 天。' },
+      { m: 7, len: 28, pLen: 5, date: '06/30–07/04', note: '及时补觉休息后马上回归 28 天。' },
+      { m: 8, len: 30, pLen: 5, date: '07/28–08/01', note: '出差换环境稍有波动，属正常范围。' },
+      { m: 9, len: 27, pLen: 4, date: '08/27–08/30', note: '提前 1 天，整体非常轻盈。' },
+      { m: 10, len: 28, pLen: 5, date: '09/23–09/27', note: '全程无痛感，经前微涨 0.5kg 后自然回落。' },
+      { m: 11, len: 29, pLen: 5, date: '10/21–10/25', note: '熬夜两天推迟 1 天，经后精力恢复很快。' },
+      { m: 12, len: 28, pLen: 5, date: '12/06–12/10', note: '最近一轮非常规律，仅首日轻微腹胀。' }
+    ]
+  };
+  const availableYears = [2024, 2025, 2026];
+  let activeYear = 2026;
+  let activeCycleIdx = 11; // 默认高亮 12 月
+  let cycleViewMode = 'chart'; // 'chart' | 'list'
+
+  // 体重曲线数据（phase: 'period' 经期 | 'safe' 安全期 | 'ovul' 排卵期）
+  const weightSeries = [
+    { d: '12/06', w: 52.1, phase: 'period' }, { d: '12/08', w: 51.9, phase: 'period' }, { d: '12/10', w: 51.6, phase: 'period' },
+    { d: '12/13', w: 51.2, phase: 'safe' },   { d: '12/16', w: 51.1, phase: 'ovul' },   { d: '12/19', w: 51.2, phase: 'ovul' },
+    { d: '12/22', w: 51.5, phase: 'ovul' },   { d: '12/25', w: 51.6, phase: 'safe' },   { d: '12/28', w: 51.4, phase: 'safe' }
+  ];
+  let activeWIdx = weightSeries.length - 1;
+
+  /* ================= 主题与切页 ================= */
+  function setNight(night) {
+    document.body.classList.toggle('night', night);
+    document.getElementById('btnDay').classList.toggle('active', !night);
+    document.getElementById('btnNight').classList.toggle('active', night);
+    renderCycleHalo(); renderWeightChart(activeWIdx);
+  }
+  const panels = [0,1,2].map(i => document.getElementById('p-' + i));
+  const dockBtns = document.querySelectorAll('.dock-btn');
+  function switchTab(idx) {
+    panels.forEach((p, i) => p.classList.toggle('active', i === idx));
+    dockBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.getElementById('dockSlider').style.transform = `translateX(${idx * 100}%)`;
+  }
+
+  /* ================= 1. 温柔月相周期环 + 一键经期切换 ================= */
+  function renderCycleHalo() {
+    const svg = document.getElementById('cycleHaloSvg');
+    const r = 90, cx = 111, cy = 111, circ = 2 * Math.PI * r;
+    const seg = (startDay, days, color, dash = '') => {
+      const len = (days / 28) * circ - 6;
+      const rot = -90 + (startDay / 28) * 360;
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(${rot.toFixed(1)} ${cx} ${cy})" ${dash}/>`;
+    };
+    const dotAng = (-90 + ((cycleDay - 1) / 28) * 360) * Math.PI / 180;
+    const dx = cx + r * Math.cos(dotAng), dy = cy + r * Math.sin(dotAng);
+
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="11"/>
+      ${seg(0, 5, '#E57A98')}
+      ${seg(5.3, 3.7, '#68A889')}
+      ${seg(9.3, 9.5, '#F0A373')}
+      ${seg(19.1, 8.6, '#68A889')}
+      <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="10" fill="#FFFFFF" stroke="${isPeriodNow ? '#E57A98' : '#68A889'}" stroke-width="3.5"/>
+    `;
+
+    const pill = document.getElementById('phasePill');
+    const main = document.getElementById('cycleMainText');
+    const sub = document.getElementById('cycleSubText');
+    const wh = document.getElementById('careWhisper');
+    const btn = document.getElementById('periodToggleBtn');
+
+    if (isPeriodNow) {
+      pill.textContent = '经期 · 第 1 天';
+      pill.style.background = 'var(--rose-soft)';
+      pill.style.color = 'var(--rose)';
+      main.textContent = '好好照顾自己';
+      sub.textContent = '已为你开启经期暖心守护模式';
+      wh.textContent = phaseTips.period;
+      btn.textContent = '记录：大姨妈已经走了 ✓';
+    } else {
+      pill.textContent = '经前安全期 · 第 22 天';
+      pill.style.background = 'var(--sage-soft)';
+      pill.style.color = 'var(--sage)';
+      main.textContent = '距经期 6 天';
+      sub.textContent = '预计 1月3日 来访 · 周期很规律';
+      wh.textContent = phaseTips.safe;
+      btn.textContent = '记录：大姨妈今天来了';
+    }
+    const curPhaseKey = isPeriodNow ? 'period' : 'safe';
+    document.querySelectorAll('#cycleLegend .c-leg-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.phase === curPhaseKey);
+    });
+  }
+
+  const phaseTips = {
+    period: '玫瑰粉 · 经期（第 1–5 天）：注意腹部保暖与补充温水，减少高强度运动，允许自己多休息。',
+    safe: '鼠尾草绿 · 安全期（经后第 6–9 天 & 经前第 20–28 天）：受孕概率较低的相对安全阶段；经前几天可能易困或想吃甜食，记得放慢节奏早睡泡脚。（温馨提示：安全期受作息情绪影响，并非绝对避孕方式哦）',
+    ovul: '蜜桃橙 · 排卵/易孕期（第 10–19 天，第 14 天左右为排卵日）：受孕概率较高，精力通常饱满透亮，备孕或避孕都请留意这一窗口期。'
+  };
+
+  function showPhaseInfo(phase, btn) {
+    document.querySelectorAll('#cycleLegend .c-leg-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('careWhisper').textContent = phaseTips[phase];
+  }
+
+  function togglePeriodToday(btn) {
+    isPeriodNow = !isPeriodNow;
+    cycleDay = isPeriodNow ? 1 : 22;
+    periodOverrides[TODAY_KEY] = isPeriodNow;
+    if (isPeriodNow) {
+      weightSeries[weightSeries.length - 1].phase = 'period';
+      burstPetals(btn);
+      showToast('已记录今天为经期第 1 天，多喝温水哦');
+    } else {
+      weightSeries[weightSeries.length - 1].phase = 'safe';
+      showToast('已记录本次经期结束，进入安全恢复期');
+    }
+    renderCycleHalo(); renderCalendar(); renderWeightChart(activeWIdx);
+  }
+
+  function burstPetals(el) {
+    const cols = ['#E57A98', '#F6B8C8', '#F0A373', '#C4B5FD', '#FDE2E4'];
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('span');
+      const ang = (Math.PI * 2 * i) / 16, dist = 42 + Math.random() * 34;
+      p.className = 'petal'; p.style.background = cols[i % cols.length];
+      p.style.setProperty('--px', Math.cos(ang) * dist + 'px');
+      p.style.setProperty('--py', Math.sin(ang) * dist + 'px');
+      el.appendChild(p);
+      setTimeout(() => p.remove(), 820);
+    }
+  }
+
+  /* ================= 2. 整合版心情弹窗（滑块表情 + 自定义标签增删 + 选填文字） ================= */
+  let moodTargetKey = TODAY_KEY;
+  let draftMoodScore = 72;
+  let draftTags = new Set(['想吃甜食', '睡得很好']);
+
+  function getMoodWord(score) {
+    return score < 25 ? '有点委屈低落' : (score < 50 ? '轻度敏感疲惫' : (score < 78 ? '松弛平静' : '开心明媚'));
+  }
+  function getMoodColor(score) {
+    return score < 45 ? '#E57A98' : (score < 75 ? '#F0A373' : '#68A889');
+  }
+  function wordToScore(word) {
+    if (!word) return 72;
+    if (word.includes('低落') || word.includes('委屈')) return 18;
+    if (word.includes('累') || word.includes('敏感') || word.includes('疲惫')) return 40;
+    if (word.includes('开心') || word.includes('元气') || word.includes('明媚')) return 88;
+    return 70;
+  }
+
+  function applyFaceSvg(mouthId, cheekLId, cheekRId, score) {
+    const cy = 24 + (score / 100) * 16;
+    const blush = (0.12 + (score / 100) * 0.55).toFixed(2);
+    document.getElementById(mouthId).setAttribute('d', `M18 32 Q26 ${cy.toFixed(1)} 34 32`);
+    document.getElementById(cheekLId).setAttribute('opacity', blush);
+    document.getElementById(cheekRId).setAttribute('opacity', blush);
+  }
+
+  function onMoodSlide(v) {
+    draftMoodScore = Number(v);
+    applyFaceSvg('faceMouth', 'cheekL', 'cheekR', draftMoodScore);
+    document.getElementById('moodWord').textContent = getMoodWord(draftMoodScore);
+  }
+
+  function syncHomeMoodCard() {
+    const rec = calRecords[TODAY_KEY];
+    const score = todayMoodSaved ? todayMoodScore : wordToScore(rec?.mood);
+    applyFaceSvg('homeFaceMouth', 'homeCheekL', 'homeCheekR', score);
+    document.getElementById('homeMoodTitle').textContent = rec?.mood || '松弛平静';
+    const tagStr = rec?.tags?.length ? rec.tags.map(t => '#' + t).join(' ') : '';
+    document.getElementById('homeMoodSub').textContent = rec?.note
+      ? `“${rec.note}”`
+      : (tagStr || '点击记录心情、标签与文字小记');
+    document.getElementById('homeMoodBtn').textContent = todayMoodSaved ? '已记 ✎' : '记心情 ↗';
+  }
+
+  function escTag(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;');
+  }
+
+  const MAX_MOOD_TAGS = 3;
+
+  function renderSymTags() {
+    const reachedMax = draftTags.size >= MAX_MOOD_TAGS;
+    const countEl = document.getElementById('tagCountHint');
+    if (countEl) countEl.textContent = `(${draftTags.size}/${MAX_MOOD_TAGS})`;
+
+    const tagsHtml = moodTagPool.map((t, idx) => {
+      const isActive = draftTags.has(t.text);
+      const isDim = !isActive && reachedMax;
+      return `
+        <span class="sym-tag ${isActive ? 'active' : ''} ${isDim ? 'disabled' : ''}" onclick="toggleSym(${idx})">
+          <span>${escTag(t.text)}</span>
+          ${t.isDefault ? '' : `<button class="tag-del" title="删除自定义标签" onclick="event.stopPropagation(); deleteCustomTag(${idx})">×</button>`}
+        </span>
+      `;
+    }).join('');
+    document.getElementById('symTags').innerHTML =
+      tagsHtml + `<button class="sym-tag add-tag-btn" onclick="toggleAddTagBar(true)">+ 自定义</button>`;
+  }
+
+  function toggleSym(idx) {
+    const txt = moodTagPool[idx].text;
+    if (draftTags.has(txt)) {
+      draftTags.delete(txt);
+    } else {
+      if (draftTags.size >= MAX_MOOD_TAGS) {
+        showToast(`最多选择 ${MAX_MOOD_TAGS} 个状态标签哦`);
+        return;
+      }
+      draftTags.add(txt);
+    }
+    renderSymTags();
+  }
+
+  function toggleAddTagBar(open) {
+    const bar = document.getElementById('customTagBar');
+    bar.classList.toggle('open', open);
+    if (open) {
+      const inp = document.getElementById('customTagInput');
+      inp.value = '';
+      setTimeout(() => inp.focus(), 40);
+    }
+  }
+
+  function confirmAddTag() {
+    const inp = document.getElementById('customTagInput');
+    const val = inp.value.trim();
+    if (!val) { showToast('请输入标签名称'); return; }
+    if (moodTagPool.some(t => t.text === val)) {
+      if (!draftTags.has(val) && draftTags.size >= MAX_MOOD_TAGS) {
+        showToast(`标签已存在，且已选满 ${MAX_MOOD_TAGS} 个`);
+      } else {
+        draftTags.add(val);
+        showToast('该标签已存在，已为你选中');
+      }
+      renderSymTags();
+      toggleAddTagBar(false);
+      return;
+    }
+    moodTagPool.push({ text: val, isDefault: false });
+    if (draftTags.size < MAX_MOOD_TAGS) {
+      draftTags.add(val);
+      showToast(`已添加并选中「${val}」`);
+    } else {
+      showToast(`已添加「${val}」（当前已选满 ${MAX_MOOD_TAGS} 个）`);
+    }
+    renderSymTags();
+    toggleAddTagBar(false);
+  }
+
+  function deleteCustomTag(idx) {
+    const item = moodTagPool[idx];
+    if (!item || item.isDefault) return; // 默认标签禁止删除
+    draftTags.delete(item.text);
+    selectedSym.delete(item.text);
+    moodTagPool.splice(idx, 1);
+    renderSymTags();
+    showToast(`已删除自定义标签「${item.text}」`);
+  }
+
+  function openMoodSheet(targetKey = TODAY_KEY) {
+    moodTargetKey = targetKey;
+    const isToday = targetKey === TODAY_KEY;
+    const [, m, d] = targetKey.split('-').map(Number);
+    const existing = calRecords[targetKey];
+
+    document.getElementById('moodSheetTitle').textContent = isToday ? '记录今日心情' : `记录 ${m}月${d}日 心情`;
+    draftMoodScore = isToday ? todayMoodScore : wordToScore(existing?.mood);
+    draftTags = new Set((existing?.tags || (isToday ? [...selectedSym] : [])).slice(0, MAX_MOOD_TAGS));
+
+    document.getElementById('moodRange').value = draftMoodScore;
+    onMoodSlide(draftMoodScore);
+    renderSymTags();
+    toggleAddTagBar(false);
+    document.getElementById('moodNoteTextarea').value = existing?.note || '';
+
+    document.getElementById('moodSheetBg').classList.add('open');
+    document.getElementById('screen').classList.add('sheet-on');
+    document.getElementById('moodSheet').style.transform = 'translateY(0)';
+  }
+
+  function closeMoodSheet() {
+    document.getElementById('moodSheetBg').classList.remove('open');
+    document.getElementById('screen').classList.remove('sheet-on');
+    document.getElementById('moodSheet').style.transform = 'translateY(100%)';
+  }
+
+  function submitTodayMood() {
+    const isToday = moodTargetKey === TODAY_KEY;
+    const existing = calRecords[moodTargetKey];
+    const word = getMoodWord(draftMoodScore);
+    const note = document.getElementById('moodNoteTextarea').value.trim(); // 选填，可为空
+    const picked = [...draftTags];
+
+    calRecords[moodTargetKey] = {
+      mood: word,
+      color: getMoodColor(draftMoodScore),
+      weight: existing?.weight ?? (isToday ? todayWeight : null),
+      flow: existing?.flow || (isToday && todayFlow !== '无经期' ? todayFlow : ''),
+      tags: picked,
+      note
+    };
+
+    if (isToday) {
+      todayMoodScore = draftMoodScore;
+      selectedSym = new Set(picked);
+      todayMoodSaved = true;
+      todayMoodSavedNote = note;
+      syncHomeMoodCard();
+    }
+
+    renderCalendar();
+    closeMoodSheet();
+    showToast(isToday ? '今日心情已保存，可在月历中查看 ✓' : '该日心情已保存 ✓');
+  }
+
+  /* ================= 3. 真实多年多月立体周期日历（支持年月切换与一键回今天） ================= */
+  function shiftCalMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 1) { calMonth = 12; calYear = Math.max(2023, calYear - 1); }
+    if (calMonth > 12) { calMonth = 1; calYear = Math.min(2028, calYear + 1); }
+    const maxDay = new Date(calYear, calMonth, 0).getDate();
+    const curD = Math.min(Number(selectedDateKey.split('-')[2]) || 1, maxDay);
+    selectedDateKey = fmtDateKey(calYear, calMonth, curD);
+    renderCalendar();
+  }
+
+  function shiftCalYear(delta) {
+    calYear = Math.max(2023, Math.min(2028, calYear + delta));
+    const maxDay = new Date(calYear, calMonth, 0).getDate();
+    const curD = Math.min(Number(selectedDateKey.split('-')[2]) || 1, maxDay);
+    selectedDateKey = fmtDateKey(calYear, calMonth, curD);
+    renderCalendar();
+  }
+
+  function jumpCalToday() {
+    calYear = 2026; calMonth = 12; selectedDateKey = TODAY_KEY;
+    renderCalendar();
+    showToast('已回到今天 · 2026年12月28日');
+  }
+
+  function renderCalendar() {
+    document.getElementById('calPageHeading').innerHTML = `${calYear}年 <em>${calMonth}月</em>`;
+    document.getElementById('calYmTitle').textContent = `${calYear}年 ${calMonth}月`;
+
+    // 计算当月1日是周一(0)..周日(6)
+    const firstDow = (new Date(calYear, calMonth - 1, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+
+    let html = Array.from({ length: firstDow }, () => '<div class="cal-day empty"></div>').join('');
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = fmtDateKey(calYear, calMonth, d);
+      const phase = getDayPhase(calYear, calMonth, d);
+      const cls = ['cal-day'];
+      if (phase !== 'normal') cls.push(phase);
+      if (key === TODAY_KEY) cls.push('is-today');
+      if (key === selectedDateKey) cls.push('selected');
+      const rec = calRecords[key];
+      html += `
+        <button class="${cls.join(' ')}" onclick="selectedDateKey='${key}';renderCalendar();">
+          <span class="cal-orb">${key === TODAY_KEY ? '今' : d}</span>
+          <i class="cal-ind" style="${rec ? `background:${rec.color};opacity:1` : 'background:transparent;opacity:0'}"></i>
+        </button>
+      `;
+    }
+    document.getElementById('calGrid').innerHTML = html;
+    renderCalDetail(selectedDateKey);
+  }
+
+  function renderCalDetail(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const phase = getDayPhase(y, m, d);
+    const phaseMap = { period: '经期', predicted: '预测经期', ovul: '排卵期', safe: '安全期' };
+    const phaseColor = { period: 'var(--rose)', predicted: 'var(--rose)', ovul: 'var(--peach)', safe: 'var(--sage)' };
+    const rec = calRecords[key];
+    const isP = phase === 'period';
+    const tags = rec?.tags || [];
+    const noteText = rec?.note || '';
+    const flowShort = isP ? (rec?.flow ? rec.flow.split('·')[0].trim() : '经期中') : phaseMap[phase];
+
+    const box = document.getElementById('calDetailBox');
+    box.className = 'card journal-card';
+    box.innerHTML = `
+      <div class="j-top">
+        <div class="j-date-group">
+          <span class="j-date">${m}月${d}日</span>
+          <span class="j-phase-badge ${phase}">${phaseMap[phase]}</span>
+        </div>
+        <button class="soft-btn ${isP ? '' : 'rose'}" style="padding:5px 12px;font-size:11px;flex-shrink:0;" onclick="toggleCalPeriod('${key}')">
+          ${isP ? '取消经期' : '标为经期'}
+        </button>
+      </div>
+
+      <div class="j-metrics">
+        <div class="j-metric">
+          <small><i style="background:${rec ? rec.color : 'var(--ink-3)'}"></i>心情</small>
+          <strong>${rec ? escTag(rec.mood) : '未记录'}</strong>
+        </div>
+        <div class="j-metric">
+          <small><i style="background:var(--sage)"></i>体重</small>
+          <strong>${rec && rec.weight ? rec.weight.toFixed(1) + ' kg' : '--'}</strong>
+        </div>
+        <div class="j-metric">
+          <small><i style="background:${phaseColor[phase]}"></i>${isP ? '经量' : '阶段'}</small>
+          <strong>${escTag(flowShort)}</strong>
+        </div>
+      </div>
+
+      <div class="j-letter">
+        <span class="j-quote-mark">“</span>
+        <p class="j-letter-text ${noteText ? '' : 'empty'}">
+          ${noteText ? escTag(noteText) : '这天还没有写下心情小记，轻点右下角随时补记一句。'}
+        </p>
+        <div class="j-letter-foot">
+          <div class="j-tags">
+            ${tags.length ? tags.map(t => `<span>#${escTag(t)}</span>`).join('') : '<span style="color:var(--ink-3);font-weight:500;">暂无状态标签</span>'}
+          </div>
+          <button class="j-edit-link" onclick="openMoodSheet('${key}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            ${noteText ? '编辑' : '写小记'}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleCalPeriod(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const nowIsPeriod = getDayPhase(y, m, d) === 'period';
+    periodOverrides[key] = !nowIsPeriod;
+    if (key === TODAY_KEY) {
+      isPeriodNow = !nowIsPeriod;
+      cycleDay = isPeriodNow ? 1 : 22;
+      renderCycleHalo();
+    }
+    renderCalendar();
+    showToast(`已${nowIsPeriod ? '取消' : '标记'} ${y}年${m}月${d}日 经期`);
+  }
+
+  /* ================= 4. 多年度 12 个月经期趋势 + 体重吸附折线图（含经期粉带） ================= */
+  function stepYear(delta) {
+    const idx = availableYears.indexOf(activeYear) + delta;
+    if (idx < 0 || idx >= availableYears.length) return;
+    activeYear = availableYears[idx];
+    activeCycleIdx = 11;
+    renderCycleHistory();
+    showToast(`已切换至 ${activeYear} 年周期档案`);
+  }
+
+  function setCycleView(mode) {
+    cycleViewMode = mode;
+    document.getElementById('segChartBtn').classList.toggle('active', mode === 'chart');
+    document.getElementById('segListBtn').classList.toggle('active', mode === 'list');
+    renderCycleHistory();
+  }
+
+  function renderCycleHistory() {
+    const list = cycleByYear[activeYear];
+    const lens = list.map(c => c.len);
+    const avgLen = (lens.reduce((a, b) => a + b, 0) / list.length).toFixed(1);
+    const avgP = (list.reduce((a, c) => a + c.pLen, 0) / list.length).toFixed(1);
+    const minL = Math.min(...lens), maxL = Math.max(...lens);
+    const abnormalCount = list.filter(c => c.len < 26 || c.len > 30).length;
+
+    document.getElementById('activeYearLabel').textContent = activeYear + '年';
+    document.getElementById('yearPrevBtn').disabled = activeYear === availableYears[0];
+    document.getElementById('yearNextBtn').disabled = activeYear === availableYears[availableYears.length - 1];
+    document.getElementById('sumAvgCycle').textContent = avgLen + '天';
+    document.getElementById('sumAvgPeriod').textContent = avgP + '天';
+    document.getElementById('sumRange').textContent = `${minL}–${maxL}天`;
+    document.getElementById('cycleRegTip').textContent = abnormalCount === 0 ? '全年非常规律 ✦' : `偶有 ${abnormalCount} 次偏长波动`;
+
+    const box = document.getElementById('cycleHistoryContainer');
+    const calcSegs = (c) => {
+      const ovulDays = 10;
+      const safeTotal = Math.max(2, c.len - c.pLen - ovulDays);
+      const safePre = Math.min(4, Math.floor(safeTotal * 0.35));
+      const safePost = safeTotal - safePre;
+      return {
+        pPct: (c.pLen / c.len) * 100,
+        s1Pct: (safePre / c.len) * 100,
+        ovPct: (ovulDays / c.len) * 100,
+        s2Pct: (safePost / c.len) * 100,
+        safeTotal, ovulDays
+      };
+    };
+
+    if (cycleViewMode === 'chart') {
+      // 12 根竖柱一屏尽览全年（从底到顶：经期粉 → 经后安全绿 → 排卵橙 → 经前安全绿）
+      box.innerHTML = `
+        <div class="year-chart-wrap">
+          <div class="ref-band"><span>正常参考 26–30天</span></div>
+          ${list.map((c, i) => {
+            const hPx = Math.max(24, Math.min(96, Math.round(((c.len - 18) / 18) * 96)));
+            const sg = calcSegs(c);
+            const isAbn = c.len < 26 || c.len > 30;
+            return `
+              <div class="m-col ${i === activeCycleIdx ? 'selected' : ''} ${isAbn ? 'abnormal' : ''}" onclick="activeCycleIdx=${i};renderCycleHistory();">
+                <span class="m-val-tip">${c.len}</span>
+                <div class="m-bar-shell" style="height:${hPx}px">
+                  <div class="m-seg-safe" style="height:${sg.s2Pct.toFixed(1)}%"></div>
+                  <div class="m-seg-ovul" style="height:${sg.ovPct.toFixed(1)}%"></div>
+                  <div class="m-seg-safe" style="height:${sg.s1Pct.toFixed(1)}%"></div>
+                  <div class="m-seg-period" style="height:${sg.pPct.toFixed(1)}%"></div>
+                </div>
+                <span class="m-lbl">${c.m}月</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      // 限高可滚动明细列表（从左到右：经期 → 安全期 → 排卵期 → 安全期）
+      box.innerHTML = `<div class="cycle-list-scroll">` + [...list].reverse().map((c) => {
+        const realIdx = c.m - 1;
+        const totalW = Math.round((c.len / 36) * 100);
+        const sg = calcSegs(c);
+        return `
+          <div class="cycle-bar-row ${realIdx === activeCycleIdx ? 'active' : ''}" onclick="activeCycleIdx=${realIdx};renderCycleHistory();">
+            <small>${c.m}月</small>
+            <div class="cycle-track">
+              <div style="width:${totalW}%;display:flex;height:100%;">
+                <div class="c-seg-period" style="width:${sg.pPct.toFixed(1)}%"></div>
+                <div class="c-seg-safe" style="width:${sg.s1Pct.toFixed(1)}%"></div>
+                <div class="c-seg-ovul" style="width:${sg.ovPct.toFixed(1)}%"></div>
+                <div class="c-seg-safe" style="width:${sg.s2Pct.toFixed(1)}%"></div>
+              </div>
+            </div>
+            <small style="text-align:right;color:var(--ink);">${c.len}天</small>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    const cur = list[activeCycleIdx];
+    const curSg = calcSegs(cur);
+    document.getElementById('cycleHistoryNote').innerHTML =
+      `<strong style="color:var(--ink);">${activeYear}年 ${cur.m}月 · 周期 ${cur.len}天</strong>（经期 ${cur.pLen}天 · 排卵 ${curSg.ovulDays}天 · 安全期 ${curSg.safeTotal}天）<br/>${cur.date} · ${cur.note}`;
+  }
+
+  function renderWeightChart(idx) {
+    activeWIdx = idx;
+    const ws = weightSeries.map(x => x.w);
+    const min = Math.min(...ws) - 0.4, max = Math.max(...ws) + 0.4;
+    const n = weightSeries.length;
+    const pts = weightSeries.map((x, i) => [16 + i * (288 / (n - 1)), 80 - ((x.w - min) / (max - min)) * 62]);
+    const pathD = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const cur = pts[idx], item = weightSeries[idx];
+
+    const bandMeta = {
+      period: { col: '#E57A98', op: 0.16, label: '经期（易轻微储水）', hint: '经期微涨无需焦虑', hintCol: 'var(--rose)' },
+      ovul:   { col: '#F0A373', op: 0.13, label: '排卵/易孕期', hint: '代谢活跃阶段', hintCol: 'var(--peach)' },
+      safe:   { col: '#68A889', op: 0.11, label: '安全期', hint: '曲线温柔平稳', hintCol: 'var(--sage)' }
+    };
+
+    let bands = '';
+    const bw = 288 / (n - 1);
+    weightSeries.forEach((x, i) => {
+      const bm = bandMeta[x.phase] || bandMeta.safe;
+      bands += `<rect x="${(pts[i][0] - bw / 2).toFixed(1)}" y="8" width="${bw.toFixed(1)}" height="78" rx="6" fill="${bm.col}" fill-opacity="${bm.op}"/>`;
+    });
+
+    const curBm = bandMeta[item.phase] || bandMeta.safe;
+    document.getElementById('wChartSvg').innerHTML = `
+      <defs><linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E57A98" stop-opacity="0.26"/><stop offset="100%" stop-color="#E57A98" stop-opacity="0"/></linearGradient></defs>
+      ${bands}
+      <path d="${pathD} L${pts[n-1][0]} 86 L${pts[0][0]} 86 Z" fill="url(#wGrad)"/>
+      <path d="${pathD}" fill="none" stroke="#E57A98" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="${cur[0]}" y1="8" x2="${cur[0]}" y2="86" stroke="${curBm.col}" stroke-dasharray="3 3" stroke-opacity="0.75"/>
+      <circle cx="${cur[0]}" cy="${cur[1]}" r="5.5" fill="#FFFFFF" stroke="${curBm.col}" stroke-width="3"/>
+    `;
+    document.getElementById('wScrubVal').textContent = item.w.toFixed(1) + ' kg';
+    document.getElementById('wScrubDate').textContent = `${item.d} · ${curBm.label}`;
+    const hintEl = document.getElementById('wScrubHint');
+    hintEl.textContent = curBm.hint;
+    hintEl.style.color = curBm.hintCol;
+  }
+
+  const wWrap = document.getElementById('wChartWrap');
+  const scrubW = (e) => {
+    const r = wWrap.getBoundingClientRect();
+    const ratio = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width;
+    renderWeightChart(Math.max(0, Math.min(weightSeries.length - 1, Math.round(ratio * (weightSeries.length - 1)))));
+  };
+  wWrap.addEventListener('mousemove', scrubW);
+  wWrap.addEventListener('touchmove', scrubW, { passive: true });
+
+  /* ================= 5. 可下拉磁吸体重游标尺抽屉（30–120kg 滑尺 + ±0.1 微调 + 25–200kg 直输） ================= */
+  const RULER_MIN = 30, RULER_MAX = 120;
+  document.getElementById('wRulerTicks').innerHTML = Array.from({ length: 37 }, () => '<i></i>').join('');
+  const wRuler = document.getElementById('wRuler');
+  let wrDrag = false;
+
+  function syncDraftWeightUI(updateInput = true) {
+    draftWeight = Math.max(25, Math.min(200, Math.round(draftWeight * 10) / 10));
+    if (updateInput) document.getElementById('rulerWeightInput').value = draftWeight.toFixed(1);
+    const pct = Math.max(0, Math.min(1, (draftWeight - RULER_MIN) / (RULER_MAX - RULER_MIN)));
+    document.getElementById('wRulerThumb').style.left = (pct * 92 + 4) + '%';
+  }
+
+  function stepDraftWeight(delta) {
+    draftWeight += delta;
+    syncDraftWeightUI(true);
+  }
+
+  function onWeightInput(val) {
+    const n = parseFloat(val);
+    if (isNaN(n)) return;
+    draftWeight = Math.max(25, Math.min(200, Math.round(n * 10) / 10));
+    syncDraftWeightUI(false);
+  }
+
+  const moveWRuler = (e) => {
+    if (!wrDrag) return;
+    const r = wRuler.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width));
+    draftWeight = Math.round((RULER_MIN + pct * (RULER_MAX - RULER_MIN)) * 10) / 10;
+    syncDraftWeightUI(true);
+  };
+  wRuler.addEventListener('mousedown', (e) => { wrDrag = true; moveWRuler(e); });
+  window.addEventListener('mousemove', moveWRuler); window.addEventListener('mouseup', () => wrDrag = false);
+  wRuler.addEventListener('touchstart', (e) => { wrDrag = true; moveWRuler(e); }, { passive: true });
+  window.addEventListener('touchmove', moveWRuler, { passive: true }); window.addEventListener('touchend', () => wrDrag = false);
+
+  function pickFlow(btn) {
+    document.querySelectorAll('#flowTags .sym-tag').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); todayFlow = btn.textContent;
+  }
+
+  const sheet = document.getElementById('weightSheet'), sheetBg = document.getElementById('sheetBg'), scr = document.getElementById('screen');
+  let sOff = 150, sDrag = null;
+  function openWeightSheet() {
+    draftWeight = todayWeight;
+    syncDraftWeightUI(true);
+    sOff = 150; sheetBg.classList.add('open'); scr.classList.add('sheet-on'); sheet.style.transform = `translateY(${sOff}px)`;
+  }
+  function closeWeightSheet() { sheetBg.classList.remove('open'); scr.classList.remove('sheet-on'); sheet.style.transform = 'translateY(100%)'; }
+  sheet.addEventListener('mousedown', (e) => { if (e.target.closest('button,input,.ruler-track')) return; sheet.classList.add('dragging'); sDrag = { sy: e.clientY, base: sOff, cur: sOff }; });
+  sheet.addEventListener('touchstart', (e) => { if (e.target.closest('button,input,.ruler-track')) return; sheet.classList.add('dragging'); sDrag = { sy: e.touches[0].clientY, base: sOff, cur: sOff }; }, { passive: true });
+  window.addEventListener('mousemove', (e) => { if (!sDrag) return; sDrag.cur = Math.max(0, sDrag.base + (e.clientY - sDrag.sy)); sheet.style.transform = `translateY(${sDrag.cur}px)`; });
+  window.addEventListener('touchmove', (e) => { if (!sDrag) return; sDrag.cur = Math.max(0, sDrag.base + (e.touches[0].clientY - sDrag.sy)); sheet.style.transform = `translateY(${sDrag.cur}px)`; }, { passive: true });
+  const endS = () => { if (!sDrag) return; const c = sDrag.cur; sDrag = null; sheet.classList.remove('dragging'); if (c > 310) closeWeightSheet(); else { sOff = c < 80 ? 0 : 150; sheet.style.transform = `translateY(${sOff}px)`; } };
+  window.addEventListener('mouseup', endS); window.addEventListener('touchend', endS);
+
+  function saveWeightAndState() {
+    const diff = (draftWeight - todayWeight).toFixed(1);
+    todayWeight = draftWeight;
+    document.getElementById('todayWeightDisplay').textContent = todayWeight.toFixed(1) + ' kg';
+    document.getElementById('weightDeltaBadge').textContent = (Number(diff) > 0 ? `+${diff} kg · 正常波动` : `${diff} kg · 很稳定`);
+    weightSeries[weightSeries.length - 1].w = todayWeight;
+    if (!calRecords[TODAY_KEY]) {
+      calRecords[TODAY_KEY] = { mood: getMoodWord(todayMoodScore), color: '#F0A373', weight: todayWeight, flow: '', tags: [...selectedSym], note: todayMoodSavedNote };
+    } else {
+      calRecords[TODAY_KEY].weight = todayWeight;
+    }
+    if (todayFlow !== '无经期') calRecords[TODAY_KEY].flow = todayFlow;
+    renderWeightChart(weightSeries.length - 1);
+    renderCalendar();
+    closeWeightSheet();
+    showToast(`已记录今日体重 ${todayWeight.toFixed(1)} kg（${todayFlow}）`);
+  }
+
+  let tTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* 初始化 */
+  renderCycleHalo();
+  renderSymTags();
+  syncHomeMoodCard();
+  renderCalendar();
+  renderCycleHistory();
+  renderWeightChart(activeWIdx);
+</script>
+</body>
+</html>

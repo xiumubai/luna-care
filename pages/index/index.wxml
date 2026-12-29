@@ -1,0 +1,384 @@
+<view class="screen {{night ? 'night' : ''}} {{sheetOn ? 'sheet-on' : ''}}">
+  <view class="screen-inner">
+    <view class="ambient"></view>
+    <view class="top-blur" style="height: {{topPad + 30}}px;"></view>
+
+    <!-- 今日 -->
+    <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="panel {{tab === 0 ? 'active' : ''}}">
+      <view class="panel-body" style="padding-top: {{topPad}}px;">
+        <view class="p-head">
+          <view class="p-head-left" hover-class="greeting-pressed" bindtap="openNameSheet">
+            <view class="p-kicker">{{night ? 'NIGHT MODE · SLEEP CARE' : todayLabel + ' · LUNA CARE'}}</view>
+            <view class="p-title p-greeting">
+              <text class="p-greet-prefix">{{greeting}}</text>
+              <text class="em p-greet-name">{{nickname || '小满'}}</text>
+              <image class="name-edit-icon" src="{{icons.edit}}" />
+            </view>
+          </view>
+          <view class="soft-btn theme-btn" hover-class="pressed" bindtap="toggleNight">
+            <image class="theme-icon" src="{{icons.theme}}" />
+            <text>{{night ? '日间' : '护眼'}}</text>
+          </view>
+        </view>
+
+        <view class="card cycle-card">
+          <view class="halo-wrap">
+            <image class="halo-img" src="{{haloSrc}}" />
+            <view class="halo-center">
+              <view class="phase-pill" style="background: {{cycle.pillBg}}; color: {{cycle.pillColor}};">{{cycle.pill}}</view>
+              <view class="halo-main">{{cycle.main}}</view>
+              <view class="halo-sub">{{cycle.sub}}</view>
+            </view>
+          </view>
+
+          <view class="cycle-legend">
+            <view wx:for="{{legends}}" wx:key="key" class="c-leg-item {{legendPhase === item.key ? 'active' : ''}}" data-phase="{{item.key}}" bindtap="showPhaseInfo">
+              <view class="dot" style="background: {{item.color}};"></view>
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+
+          <view class="care-whisper">{{whisper}}</view>
+
+          <view class="soft-btn rose block-btn period-btn" hover-class="pressed" bindtap="togglePeriodToday">
+            {{cycle.btn}}
+            <view wx:for="{{petals}}" wx:key="i" class="petal" style="{{item.style}}"></view>
+          </view>
+        </view>
+
+        <view class="card weight-quick" bindtap="openTodayMood">
+          <view class="quick-left">
+            <image class="home-face" src="{{homeMood.face}}" />
+            <view class="quick-text">
+              <view class="quick-label">今日心情手账</view>
+              <view class="home-mood-title">{{homeMood.title}}</view>
+              <view class="home-mood-sub">{{homeMood.sub}}</view>
+            </view>
+          </view>
+          <view class="soft-btn rose quick-btn">{{homeMood.btn}}</view>
+        </view>
+
+        <view class="card weight-quick" bindtap="openWeightSheet">
+          <view class="quick-text">
+            <view class="quick-label">今日晨起体重（点击滑动记录）</view>
+            <view class="weight-line">
+              <text class="weight-value">{{homeWeight.value}}</text>
+              <text class="weight-badge">{{homeWeight.badge}}</text>
+            </view>
+          </view>
+          <view class="soft-btn rose quick-btn">记体重 ↗</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 月历 -->
+    <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="panel {{tab === 1 ? 'active' : ''}}">
+      <view class="panel-body" style="padding-top: {{topPad}}px;">
+        <view class="p-head">
+          <view>
+            <view class="p-kicker">CYCLE CALENDAR</view>
+            <view class="p-title">{{calYear}}年 <text class="em">{{calMonth}}月</text></view>
+          </view>
+          <view class="soft-btn small-btn" hover-class="pressed" bindtap="jumpCalToday">回今天</view>
+        </view>
+
+        <view class="cal-deck-wrap">
+          <view class="cal-paper-card">
+            <view class="cal-nav-row">
+              <view class="cal-nav-btns">
+                <view class="cal-step" hover-class="step-pressed" data-delta="-1" bindtap="shiftCalYear">«</view>
+                <view class="cal-step" hover-class="step-pressed" data-delta="-1" bindtap="shiftCalMonth">‹</view>
+              </view>
+              <text class="cal-ym-title">{{calYear}}年 {{calMonth}}月</text>
+              <view class="cal-nav-btns">
+                <view class="cal-step" hover-class="step-pressed" data-delta="1" bindtap="shiftCalMonth">›</view>
+                <view class="cal-step" hover-class="step-pressed" data-delta="1" bindtap="shiftCalYear">»</view>
+              </view>
+            </view>
+
+            <view class="cal-legend">
+              <view class="leg"><view class="dot" style="background: var(--rose);"></view>经期</view>
+              <view class="leg"><view class="dot dashed-dot"></view>预测</view>
+              <view class="leg"><view class="dot" style="background: var(--peach);"></view>排卵期</view>
+              <view class="leg"><view class="dot" style="background: var(--sage);"></view>安全期</view>
+            </view>
+
+            <view class="cal-weekdays">
+              <text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="cal-grid">
+              <view wx:for="{{calDays}}" wx:key="id" class="cal-day {{item.cls}}" data-key="{{item.key}}" bindtap="selectDay">
+                <block wx:if="{{item.key}}">
+                  <view class="cal-orb">{{item.label}}</view>
+                  <view class="cal-ind" style="{{item.ind}}"></view>
+                </block>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="card journal-card">
+          <view class="j-top">
+            <view class="j-date-group">
+              <text class="j-date">{{detail.date}}</text>
+              <text class="j-phase-badge {{detail.phase}}">{{detail.phaseName}}</text>
+            </view>
+            <view class="soft-btn j-btn {{detail.isPeriod ? '' : 'rose'}}" hover-class="pressed" bindtap="toggleCalPeriod">{{detail.isPeriod ? '取消经期' : '标为经期'}}</view>
+          </view>
+
+          <view class="j-metrics">
+            <view class="j-metric">
+              <view class="j-metric-label"><view class="mini-dot" style="background: {{detail.moodColor}};"></view>心情</view>
+              <view class="j-metric-value">{{detail.mood}}</view>
+            </view>
+            <view class="j-metric divided">
+              <view class="j-metric-label"><view class="mini-dot" style="background: var(--sage);"></view>体重</view>
+              <view class="j-metric-value">{{detail.weight}}</view>
+            </view>
+            <view class="j-metric divided">
+              <view class="j-metric-label"><view class="mini-dot" style="background: {{detail.phaseColor}};"></view>{{detail.thirdLabel}}</view>
+              <view class="j-metric-value">{{detail.thirdValue}}</view>
+            </view>
+          </view>
+
+          <view class="j-letter">
+            <text class="j-quote-mark">“</text>
+            <view class="j-letter-text {{detail.note ? '' : 'empty'}}">{{detail.note || '这天还没有写下心情小记，轻点右下角随时补记一句。'}}</view>
+            <view class="j-letter-foot">
+              <view class="j-tags">
+                <text wx:for="{{detail.tags}}" wx:key="*this" class="j-tag">#{{item}}</text>
+                <text wx:if="{{!detail.tags.length}}" class="j-tag none">暂无状态标签</text>
+              </view>
+              <view class="j-edit-link" hover-class="link-pressed" bindtap="openSelectedMood">
+                <image class="edit-icon" src="{{icons.edit}}" />
+                <text>{{detail.note ? '编辑' : '写小记'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 趋势 -->
+    <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="panel {{tab === 2 ? 'active' : ''}}">
+      <view class="panel-body" style="padding-top: {{topPad}}px;">
+        <view class="p-head">
+          <view>
+            <view class="p-kicker">CYCLE & BODY TRENDS</view>
+            <view class="p-title">周期与 <text class="em">变化</text> 趋势</view>
+          </view>
+          <view class="soft-btn rose" hover-class="pressed" bindtap="openWeightSheet">+ 记体重</view>
+        </view>
+
+        <view class="card">
+          <view class="c-title"><text class="c-strong">大姨妈周期趋势</text><text class="c-small">{{history.tip}}</text></view>
+          <block wx:if="{{!history.empty}}">
+            <view class="year-bar">
+              <view class="year-switcher">
+                <view class="year-nav {{history.noPrev ? 'disabled' : ''}}" data-delta="-1" bindtap="stepYear">‹</view>
+                <text class="year-label">{{history.year}}年</text>
+                <view class="year-nav {{history.noNext ? 'disabled' : ''}}" data-delta="1" bindtap="stepYear">›</view>
+              </view>
+              <view class="view-mini-seg">
+                <view class="seg-btn {{cycleView === 'chart' ? 'active' : ''}}" data-mode="chart" bindtap="setCycleView">全年12月</view>
+                <view class="seg-btn {{cycleView === 'list' ? 'active' : ''}}" data-mode="list" bindtap="setCycleView">明细表</view>
+              </view>
+            </view>
+
+            <view class="summary-3">
+              <view class="sum-tile"><view class="sum-value">{{history.avgCycle}}</view><text class="sum-label">年度平均周期</text></view>
+              <view class="sum-tile"><view class="sum-value">{{history.avgPeriod}}</view><text class="sum-label">平均经期</text></view>
+              <view class="sum-tile"><view class="sum-value rose-text">{{history.range}}</view><text class="sum-label">波动区间</text></view>
+            </view>
+
+            <view wx:if="{{cycleView === 'chart'}}" class="year-chart-wrap">
+              <view class="ref-band"><text class="ref-label">正常参考 26–30天</text></view>
+              <view wx:for="{{history.cols}}" wx:key="m" class="m-col {{item.cls}}" data-m="{{item.m}}" bindtap="selectCycle">
+                <block wx:if="{{!item.none}}">
+                  <text class="m-val-tip">{{item.len}}</text>
+                  <view class="m-bar-shell" style="height: {{item.h}}rpx;">
+                    <view class="m-seg-safe" style="height: {{item.s2Pct}}%;"></view>
+                    <view class="m-seg-ovul" style="height: {{item.ovPct}}%;"></view>
+                    <view class="m-seg-safe" style="height: {{item.s1Pct}}%;"></view>
+                    <view class="m-seg-period" style="height: {{item.pPct}}%;"></view>
+                  </view>
+                </block>
+                <view wx:else class="m-bar-shell none"></view>
+                <text class="m-lbl">{{item.m}}月</text>
+              </view>
+            </view>
+
+            <scroll-view wx:else scroll-y class="cycle-list-scroll">
+              <view wx:for="{{history.rows}}" wx:key="m" class="cycle-bar-row {{item.active ? 'active' : ''}}" data-m="{{item.m}}" bindtap="selectCycle">
+                <text class="row-m">{{item.m}}月</text>
+                <view class="cycle-track">
+                  <view class="cycle-fill" style="width: {{item.w}}%;">
+                    <view class="c-seg-period" style="width: {{item.pPct}}%;"></view>
+                    <view class="c-seg-safe" style="width: {{item.s1Pct}}%;"></view>
+                    <view class="c-seg-ovul" style="width: {{item.ovPct}}%;"></view>
+                    <view class="c-seg-safe" style="width: {{item.s2Pct}}%;"></view>
+                  </view>
+                </view>
+                <text class="row-len">{{item.len}}天</text>
+              </view>
+            </scroll-view>
+
+            <view class="trend-legend">
+              <view class="leg"><view class="tiny-dot" style="background: var(--rose);"></view>经期</view>
+              <view class="leg"><view class="tiny-dot" style="background: var(--sage);"></view>安全期</view>
+              <view class="leg"><view class="tiny-dot" style="background: var(--peach);"></view>排卵/易孕期</view>
+            </view>
+            <view class="history-note">
+              <text class="note-strong">{{history.noteTitle}}</text><text>{{history.noteMeta}}</text>
+              <view>{{history.noteBody}}</view>
+            </view>
+          </block>
+          <view wx:else class="empty-tip">记录经期后，这里会生成全年周期趋势</view>
+        </view>
+
+        <view class="card">
+          <view class="c-title"><text class="c-strong">体重变化趋势（横扫查看）</text><text class="c-small">{{weightChart.date}}</text></view>
+          <view class="w-head">
+            <text class="w-big">{{weightChart.value}}</text>
+            <text class="w-hint" style="color: {{weightChart.hintCol}};">{{weightChart.hint}}</text>
+          </view>
+          <view wx:if="{{!weightChart.empty}}" id="wChart" class="chart-scrub" bindtouchstart="onChartStart" catchtouchmove="onChartMove">
+            <image class="chart-img" src="{{weightChart.src}}" mode="scaleToFill" />
+          </view>
+        </view>
+
+        <view class="card">
+          <view class="c-title"><text class="c-strong">本月心情光谱</text><text class="c-small">已记录 {{spectrum.total}} 天</text></view>
+          <block wx:if="{{spectrum.total}}">
+            <view class="spectrum-bar">
+              <view wx:for="{{spectrum.items}}" wx:key="key" class="spectrum-seg" style="flex: {{item.count}}; background: {{item.color}};"></view>
+            </view>
+            <view class="spec-legend">
+              <view wx:for="{{spectrum.items}}" wx:key="key" class="leg"><view class="dot" style="background: {{item.color}};"></view>{{item.label}} {{item.pct}}%</view>
+            </view>
+          </block>
+          <view wx:else class="empty-tip">本月还没有心情记录，去今日页记一笔吧</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="dock">
+      <view class="dock-slider" style="transform: translateX({{tab * 100}}%);"></view>
+      <view wx:for="{{tabs}}" wx:key="key" class="dock-btn {{tab === index ? 'active' : ''}}" data-idx="{{index}}" bindtap="switchTab">
+        <image class="dock-icon" src="{{tab === index ? icons[item.key + 'On'] : icons[item.key]}}" />
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 体重抽屉 -->
+  <view class="sheet-bg {{weightOpen ? 'open' : ''}}" bindtap="closeWeightSheet" catchtouchmove="noop"></view>
+  <view class="sheet weight-sheet {{weightOpen ? 'sheet-visible' : ''}} {{weightDragging ? 'dragging' : ''}}" style="transform: translateY({{weightOpen ? weightOffset + 'px' : '100%'}});"
+    bindtouchstart="onSheetStart" catchtouchmove="onSheetMove" bindtouchend="onSheetEnd" bindtouchcancel="onSheetEnd">
+    <view id="weightBody">
+      <view class="grabber"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">记录今日体重与状态</text>
+        <view class="soft-btn" hover-class="pressed" catchtap="closeWeightSheet">收起</view>
+      </view>
+      <view class="w-stepper">
+        <view class="cal-step big-step" hover-class="step-pressed" data-delta="-0.1" catchtap="stepWeight">−</view>
+        <view class="w-input-wrap">
+          <view class="w-input-row">
+            <input class="w-input" type="digit" value="{{weightInput}}" maxlength="5" bindtouchstart="markNoWeightDrag" bindinput="onWeightInput" bindblur="onWeightBlur" />
+            <text class="w-unit">kg</text>
+          </view>
+          <view class="w-input-tip">滑尺 30–120kg · 点数字可直输 (25–200kg)</view>
+        </view>
+        <view class="cal-step big-step" hover-class="step-pressed" data-delta="0.1" catchtap="stepWeight">+</view>
+      </view>
+      <view id="wRuler" class="ruler-track" bindtouchstart="onRulerStart" catchtouchmove="onRulerMove">
+        <view class="ruler-ticks">
+          <view wx:for="{{rulerTicks}}" wx:key="i" class="tick {{item.major ? 'major' : ''}}"></view>
+        </view>
+        <view class="ruler-thumb" style="left: {{rulerLeft}}%;"></view>
+      </view>
+      <view class="ruler-scale"><text>30 kg</text><text>60 kg</text><text>90 kg</text><text>120 kg</text></view>
+      <view class="field-label">今日经量（经期时可选）</view>
+      <view class="tag-cloud flow-tags">
+        <view wx:for="{{flowOptions}}" wx:key="*this" class="sym-tag {{draftFlow === item ? 'active' : ''}}" data-flow="{{item}}" catchtap="pickFlow">{{item}}</view>
+      </view>
+      <view class="soft-btn rose block-btn submit-btn" hover-class="pressed" catchtap="saveWeight">保存记录并同步趋势 ✓</view>
+    </view>
+  </view>
+
+  <!-- 心情弹窗 -->
+  <view class="sheet-bg {{moodOpen ? 'open' : ''}}" bindtap="closeMoodSheet" catchtouchmove="noop"></view>
+  <view class="sheet mood-sheet {{moodOpen ? 'sheet-visible' : ''}} {{moodDragging ? 'dragging' : ''}}" style="transform: translateY({{moodOpen ? moodOffset + 'px' : '100%'}});">
+    <view class="mood-drag-head" bindtouchstart="onMoodHeadStart" catchtouchmove="onMoodHeadMove" bindtouchend="onMoodDragEnd" bindtouchcancel="onMoodDragEnd">
+      <view class="grabber"></view>
+      <view class="sheet-head mood-head">
+        <text class="sheet-title">{{moodTitle}}</text>
+        <view class="soft-btn" hover-class="pressed" catchtap="closeMoodSheet">收起</view>
+      </view>
+    </view>
+    <scroll-view scroll-y="{{!moodDragging}}" enhanced bounces="{{false}}" show-scrollbar="{{false}}" class="mood-scroll"
+      bindscroll="onMoodScroll" bindtouchstart="onMoodBodyStart" bindtouchmove="onMoodBodyMove" bindtouchend="onMoodDragEnd" bindtouchcancel="onMoodDragEnd">
+      <view class="mood-body">
+        <view class="mood-box">
+          <view class="row-between mood-box-head">
+            <text class="field-label inline">心情温度</text>
+            <text class="mood-word">{{draftWord}}</text>
+          </view>
+          <view class="mood-meter">
+            <image class="mood-face" src="{{draftFace}}" />
+            <slider class="mood-slider" min="0" max="100" step="1" value="{{sliderValue}}" activeColor="#E57A98" backgroundColor="{{night ? '#3A3044' : '#E8D9D3'}}" block-color="#E57A98" block-size="18" bindtouchstart="markNoMoodDrag" bindchanging="onMoodSlide" bindchange="onMoodSlide" />
+          </view>
+        </view>
+
+        <view class="row-between field-row">
+          <text class="field-label inline">状态标签 <text class="rose-text">({{tagCount}}/3)</text></text>
+          <text class="field-hint">最多选 3 个 · 自定义可删</text>
+        </view>
+        <view class="tag-cloud">
+          <view wx:for="{{draftTags}}" wx:key="text" class="sym-tag {{item.active ? 'active' : ''}} {{item.dim ? 'disabled' : ''}}" data-text="{{item.text}}" bindtap="toggleTag">
+            <text>{{item.text}}</text>
+            <view wx:if="{{!item.isDefault}}" class="tag-del" hover-class="tag-del-pressed" hover-stop-propagation data-text="{{item.text}}" catchtap="deleteTag">×</view>
+          </view>
+          <view class="sym-tag add-tag-btn" bindtap="openAddTag">+ 自定义</view>
+        </view>
+        <view wx:if="{{addTagOpen}}" class="custom-tag-bar">
+          <input class="custom-tag-input" maxlength="10" value="{{customTag}}" focus="{{addTagOpen}}" placeholder="输入自定义标签，如：喝了热奶茶" placeholder-class="ph" confirm-type="done" bindtouchstart="markNoMoodDrag" bindinput="onCustomTagInput" bindconfirm="confirmAddTag" />
+          <view class="soft-btn rose tag-act" hover-class="pressed" bindtap="confirmAddTag">添加</view>
+          <view class="soft-btn tag-act" hover-class="pressed" bindtap="closeAddTag">取消</view>
+        </view>
+
+        <view class="row-between note-row">
+          <text class="field-label inline">心情小记</text>
+          <text class="field-hint">选填 · 留空也可直接提交</text>
+        </view>
+        <textarea wx:if="{{moodOpen}}" class="mood-textarea" value="{{draftNote}}" maxlength="500" disable-default-padding placeholder="想记录点什么吗？比如今天吃到好吃的、或一点小情绪（选填）…" placeholder-class="ph" cursor-spacing="40" bindtouchstart="markNoMoodDrag" bindinput="onNoteInput" />
+
+        <view class="soft-btn rose block-btn submit-btn" hover-class="pressed" bindtap="submitMood">提交并保存心情 ✓</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 昵称弹窗 -->
+  <view class="sheet-bg {{nameOpen ? 'open' : ''}}" bindtap="closeNameSheet" catchtouchmove="noop"></view>
+  <view class="sheet name-sheet {{nameOpen ? 'sheet-visible' : ''}} {{nameDragging ? 'dragging' : ''}}" style="bottom: {{nameKeyboard}}px; transform: translateY({{nameOpen ? nameOffset + 'px' : '100%'}});"
+    bindtouchstart="onNameSheetStart" catchtouchmove="onNameSheetMove" bindtouchend="onNameSheetEnd" bindtouchcancel="onNameSheetEnd">
+    <view class="grabber"></view>
+    <view class="sheet-head name-head">
+      <text class="sheet-title">修改称呼与昵称</text>
+      <view class="soft-btn" hover-class="pressed" catchtap="closeNameSheet">收起</view>
+    </view>
+    <view class="name-desc">之后每次打开月光手账，都会用这个称呼向你问好</view>
+    <view class="name-input-box">
+      <input wx:if="{{nameOpen}}" class="name-input" type="nickname" value="{{draftName}}" maxlength="12" adjust-position="{{false}}" placeholder="输入你的昵称，如：小满" placeholder-class="ph" confirm-type="done" bindtouchstart="markNoNameDrag" bindkeyboardheightchange="onNameKeyboard" bindinput="onNameInput" bindchange="onNameInput" bindblur="onNameBlur" bindconfirm="saveNickname" />
+      <view wx:if="{{draftName}}" class="name-clear" hover-class="pressed" catchtap="clearDraftName">×</view>
+    </view>
+    <view class="row-between name-meta">
+      <text class="field-hint">支持自定义输入或一键填入微信昵称</text>
+      <text class="field-hint">{{draftName.length}}/12</text>
+    </view>
+    <view class="soft-btn rose block-btn submit-btn" hover-class="pressed" catchtap="saveNickname">保存昵称 ✓</view>
+  </view>
+
+  <view class="toast {{toastShow ? 'show' : ''}}" style="top: {{toastTop}}px;">{{toast}}</view>
+</view>
