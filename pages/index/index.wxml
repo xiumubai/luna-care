@@ -8,7 +8,7 @@
       <view class="panel-body" style="padding-top: {{topPad}}px;">
         <view class="p-head">
           <view class="p-head-left" hover-class="greeting-pressed" bindtap="openNameSheet">
-            <view class="p-kicker">{{night ? 'NIGHT MODE · SLEEP CARE' : todayLabel + ' · LUNA CARE'}}</view>
+            <view class="p-kicker">{{night ? 'NIGHT MODE · SLEEP CARE' : todayLabel + ' · 小福月记'}}</view>
             <view class="p-title p-greeting">
               <text class="p-greet-prefix">{{greeting}}</text>
               <text class="em p-greet-name">{{nickname || '小满'}}</text>
@@ -368,7 +368,7 @@
       <text class="sheet-title">修改称呼与昵称</text>
       <view class="soft-btn" hover-class="pressed" catchtap="closeNameSheet">收起</view>
     </view>
-    <view class="name-desc">之后每次打开月光手账，都会用这个称呼向你问好</view>
+    <view class="name-desc">之后每次打开小福月记，都会用这个称呼向你问好</view>
     <view class="name-input-box">
       <input wx:if="{{nameOpen}}" class="name-input" type="nickname" value="{{draftName}}" maxlength="12" adjust-position="{{false}}" placeholder="输入你的昵称，如：小满" placeholder-class="ph" confirm-type="done" bindtouchstart="markNoNameDrag" bindkeyboardheightchange="onNameKeyboard" bindinput="onNameInput" bindchange="onNameInput" bindblur="onNameBlur" bindconfirm="saveNickname" />
       <view wx:if="{{draftName}}" class="name-clear" hover-class="pressed" catchtap="clearDraftName">×</view>
